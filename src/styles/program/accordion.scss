@@ -1,0 +1,28 @@
+/*------------------------------------------------------------------------
+	アコーディオン
+------------------------------------------------------------------------*/
+@use "sass:math";
+
+.js_accordion {
+	$this: &;
+
+    &_body {
+		visibility: hidden;
+        overflow: hidden;
+		opacity: 0;
+		height: 0;
+        transition: 0.4s;
+        // クリックイベントを無効化して、親要素（トリガー）で処理されるようにする
+        pointer-events: none;
+        
+        // サブメニュー内のリンクはクリック可能にする
+        a {
+            pointer-events: auto;
+        }
+        
+        &.is_active {
+			visibility: visible;
+			opacity: 1;
+		}
+    }
+}

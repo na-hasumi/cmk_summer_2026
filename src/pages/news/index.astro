@@ -1,0 +1,167 @@
+---
+/********************************************************************
+ * 	TOP
+ **********************************************************************/
+import { BASE_DIR, IMG_PATH } from '/src/consts';
+import Layout from '@layouts/Layout.astro';
+import ArrowIcon from '@components/ArrowIcon.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+const meta = {
+	title: 'ニュースリリース一覧',
+    description: 'NTT東日本 防災研究所「防災研」のニュースリリース一覧ページです。',
+}
+---
+<Layout pageId="news" title={meta.title} description={meta.description}>
+    <Breadcrumb parent2="ニュースリリース一覧" />
+    <div class="news">
+        <div class="news_inner">
+            <div class="news_title">
+                <p class="news_title_ja">ニュース</p>
+                <p class="news_title_en">NEWS RELEASE</p>
+            </div>
+            <ul class="news_list">
+                <li class="news_item">
+                    <a href="detail/" class="arrow_bounce">
+                        <p class="news_date">2026.4.1</p>
+                        <p class="news_text">ダミーです。過去の事象からの研究結果を発表しました。</p>
+                        <ArrowIcon class="news_arrow" />
+                    </a>
+                </li>
+                <li class="news_item is_noLink">
+                    <a href="detail/">
+                        <p class="news_date">2026.4.1</p>
+                        <p class="news_text">ダミーです。過去の事象からの研究結果を発表しました。</p>
+                        <ArrowIcon class="news_arrow" />
+                    </a>
+                </li>
+                <li class="news_item">
+                    <a href="detail/" class="arrow_bounce">
+                        <p class="news_date">2026.4.1</p>
+                        <p class="news_text">ダミーです。過去の事象からの研究結果を発表しました。</p>
+                        <ArrowIcon class="news_arrow" />
+                    </a>
+                </li>
+                <li class="news_item is_noLink">
+                    <a href="detail/">
+                        <p class="news_date">2026.4.1</p>
+                        <p class="news_text">ダミーです。過去の事象からの研究結果を発表しました。</p>
+                        <ArrowIcon class="news_arrow" />
+                    </a>
+                </li>
+                <li class="news_item">
+                    <a href="detail/" class="arrow_bounce">
+                        <p class="news_date">2026.4.1</p>
+                        <p class="news_text">ダミーです。過去の事象からの研究結果を発表しました。</p>
+                        <ArrowIcon class="news_arrow" />
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</Layout>
+
+<style lang="scss">
+    .news {
+        padding-block: 80px 100px;
+
+        @include g.mq('md') {
+            padding-block: 124px 245px;
+        }
+
+        &_inner {
+            max-width: 900px;
+            margin-inline: auto;
+            width: 89.3%;
+        }
+    
+        &_title {
+            font-weight: 500;
+            line-height: 1.5;
+
+            &_ja {
+                color: g.color('key');
+                font-size: 1.6rem;
+
+                @include g.mq('md') {
+                    font-size: 1.8rem;
+                }
+            }
+
+            &_en {
+                font-family: g.font('en');
+                font-size: 4.5rem;
+                background: linear-gradient(90deg, #0A50AA, #1E8CE1, #00B9D7, #00A596);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                // opacity: 0.6;
+                width: fit-content;
+
+                @include g.mq('md') {
+                    font-size: 7rem;
+                }
+            }
+        }
+
+        &_list {
+            margin-top: 70px;
+        }
+
+        &_item {
+            border-bottom: 1px solid g.color('gray');
+
+            &:first-child {
+                border-top: 1px solid g.color('gray');
+            }
+
+            a {
+                display: flex;
+                flex-direction: column;
+                gap: 4px 0;
+                padding: 17px 57px 17px 0;
+                font-size: 1.6rem;
+                font-weight: 500;
+                line-height: 1.5;
+                position: relative;
+                
+                @include g.mq('md') {
+                    flex-direction: row;
+                    gap: 0 30px;
+                    padding: 24px 95px 24px 0;
+                    font-size: 1.8rem;
+                }
+            }
+
+            &.is_noLink {
+                a {
+                    pointer-events: none;
+                }
+
+                .news_arrow {
+                    display: none;
+                }
+            }
+        }
+
+        &_date {
+            color: g.color('key');
+            font-family: g.font('en');
+        }
+
+        &_arrow {
+            position: absolute;
+            top: 30px;
+            right: 0;
+            margin: auto 0;
+            bottom: 0;
+            width: 20px;
+            height: 11px;
+            rotate: -90deg;
+            color: g.color('key');
+            
+            @include g.mq('md') {
+                top: 0;
+            }
+        }
+    }
+
+</style>

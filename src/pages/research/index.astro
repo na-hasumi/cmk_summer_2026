@@ -1,0 +1,521 @@
+---
+/********************************************************************
+ * 	TOP
+ **********************************************************************/
+import { BASE_DIR, IMG_PATH } from '/src/consts';
+import Layout from '@layouts/Layout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import Inner from '@components/Inner.astro';
+import ArrowIcon from '@components/ArrowIcon.astro';
+
+const meta = {
+	title: '共同研究',
+    description: 'NTT東日本 防災研究所「防災研」はさまざまな研究・教育機関と連携。避難予測、災害対策業務、地域福祉など多様な分野における専門研究員と共同研究を進めています。',
+}
+---
+<Layout pageId="research" title={meta.title} description={meta.description}>
+    <Breadcrumb parent2="共同研究" />
+    <div class="research">
+        <div class="research_hero">
+            <Inner>
+                <p class="research_hero_title">JOINT <br class="is_sp">RESEARCH</p>
+                <p class="research_hero_sub-title">共同研究</p>
+                <p class="research_hero_text">この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治<br class="is_pc">体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。</p>
+            </Inner>
+        </div>
+        <div class="research_content">
+            <div class="research_professor" id="Yu_Hiroi">
+                <Inner>
+                    <div class="research_professor_inner">
+                        <div class="research_content_title-area">
+                            <h2 class="research_content_title">避難状況の<br class="is_sp">予測に関する研究</h2>
+                            <p class="research_content_profile">東京大学　先端科学技術研究センター　<br class="is_sp"><span class="research_content_name">廣井 悠</span> 教授</p>
+                        </div>
+                        <div class="research_content_image">
+                            <figure>
+                                <img src={IMG_PATH + "research/dummy.webp"} width="200" height="200" alt="廣井 悠 教授">
+                            </figure>
+                        </div>
+                    </div>
+                </Inner>
+            </div>
+            <div class="research_content_box">
+                <Inner>
+                    <div class="research_detail">
+                        <h3 class="research_detail_title">人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h3>
+                        <div class="research_detail_box">
+                            <p>人流データ等を活用して、過去の災害における気象、被災状況、避難状況等を解析。将来の災害における避難情報の発令エリア・タイミングの絞り込みや発令による効果等を可視化することで、自治体の避難オペレーションの向上を目指しています。</p>
+                            <ul class="research_detail_item is_blue">
+                                <li class="research_detail_list">過去の災害分析</li>
+                                <li class="research_detail_list">避難予測モデルの作成</li>
+                                <li class="research_detail_list">避難情報周知方法のモデル化</li>
+                            </ul>
+                        </div>
+                        <button type="button" class="research_detail_button js_accordion_trigger arrow_bounce" aria-controls="research-detail-accordion">
+                            この研究について、さらに詳しく
+                            <ArrowIcon class="research_detail_button_arrow" />
+                        </button>
+                        <div id="research-detail-accordion" class="research_detail_accordion js_accordion_body">
+                            <h2 class="research_detail_accordion_title is_blue">この文章はダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h2>
+                            <p class="research_detail_accordion_text">
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。<br>
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。そのブランドサイトでは、地域防災を方向のパートナーシップを築くためのコンテンツ。ーダーである防災研。そのブランドサイトでは、地域防災を教え、教えられるという一方的な関係性ではなく進化させる双治体と防災研とのつながりを促すプラットフォームを目指しこの文章はダミーです。これからの地域防災を創るビジョンリ教え教えられるという一方的な関係性ではなく、地域防災を共に考え進化させる双方向のパートナーシップを築く。<br>
+                                るこの文章はダミーです。これからの地域防災を創ビジョンリーダーである防災研。そのブランドサイトでは、地域防災を教え教えられるという一方的な関係性ではなく、地域自治体と防災研とのつながりを促すプラットフォームを目指します。
+                            </p>
+                            <h2 class="research_detail_accordion_title is_blue">この文章はダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h2>
+                            <p class="research_detail_accordion_text">
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。<br>
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。そのブランドサイトでは、地域防災を
+                            </p>
+                        </div>
+                    </div>
+                </Inner>
+            </div>
+        <div class="research_content">
+            <div class="research_professor" id="Numada_Muneyoshi">
+                <Inner>
+                    <div class="research_professor_inner">
+                        <div class="research_content_title-area">
+                            <h2 class="research_content_title">災害対策業務の<br class="is_sp">あり方に関する研究</h2>
+                            <p class="research_content_profile">東京大学　生産技術研究所　<br class="is_sp"><span class="research_content_name">沼田 宗純</span> 准教授</p>
+                        </div>
+                        <div class="research_content_image">
+                            <figure>
+                                <img src={IMG_PATH + "research/dummy.webp"} width="200" height="200" alt="沼田 宗純 准教授">
+                            </figure>
+                        </div>
+                    </div>
+                </Inner>
+            </div>
+            <div class="research_content_box">
+                <Inner>
+                    <div class="research_detail">
+                        <h3 class="research_detail_title">ダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h3>
+                        <div class="research_detail_box">
+                            <p>人流データ等を活用して、過去の災害における気象、被災状況、避難状況等を解析。将来の災害における避難情報の発令エリア・タイミングの絞り込みや発令による効果等を可視化することで、自治体の避難オペレーションの向上を目指しています。</p>
+                            <ul class="research_detail_item is_blue">
+                                <li class="research_detail_list">ダミーです。</li>
+                                <li class="research_detail_list">ダミーです。</li>
+                                <li class="research_detail_list">ダミーです。</li>
+                            </ul>
+                        </div>
+                        <button type="button" class="research_detail_button js_accordion_trigger arrow_bounce" aria-controls="research-detail-accordion">
+                            この研究について、さらに詳しく
+                            <ArrowIcon class="research_detail_button_arrow" />
+                        </button>
+                        <div id="research-detail-accordion" class="research_detail_accordion js_accordion_body">
+                            <h2 class="research_detail_accordion_title is_blue">この文章はダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h2>
+                            <p class="research_detail_accordion_text">
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。<br>
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。そのブランドサイトでは、地域防災を方向のパートナーシップを築くためのコンテンツ。ーダーである防災研。そのブランドサイトでは、地域防災を教え、教えられるという一方的な関係性ではなく進化させる双治体と防災研とのつながりを促すプラットフォームを目指しこの文章はダミーです。これからの地域防災を創るビジョンリ教え教えられるという一方的な関係性ではなく、地域防災を共に考え進化させる双方向のパートナーシップを築く。<br>
+                                るこの文章はダミーです。これからの地域防災を創ビジョンリーダーである防災研。そのブランドサイトでは、地域防災を教え教えられるという一方的な関係性ではなく、地域自治体と防災研とのつながりを促すプラットフォームを目指します。
+                            </p>
+                            <h2 class="research_detail_accordion_title is_blue">この文章はダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h2>
+                            <p class="research_detail_accordion_text">
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。<br>
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。そのブランドサイトでは、地域防災を
+                            </p>
+                        </div>
+                    </div>
+                </Inner>
+            </div>
+        <div class="research_content">
+            <div class="research_professor" id="Sugano_Taku">
+                <Inner>
+                    <div class="research_professor_inner">
+                        <div  class="research_content_title-area">
+                            <h2 class="research_content_title">地域福祉の<br class="is_sp">あり方に関する研究</h2>
+                            <p class="research_content_profile">大阪公立大学大学院　文学研究科　<br class="is_sp"><span class="research_content_name">菅野 拓</span> 准教授</p>
+                        </div>
+                        <div class="research_content_image">
+                            <figure>
+                                <img src={IMG_PATH + "research/dummy.webp"} width="200" height="200" alt="菅野 拓 准教授">
+                            </figure>
+                        </div>
+                    </div>
+                </Inner>
+            </div>
+            <div class="research_content_box">
+                <Inner>
+                    <div class="research_detail">
+                        <h3 class="research_detail_title">ダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h3>
+                        <div class="research_detail_box">
+                            <p>人流データ等を活用して、過去の災害における気象、被災状況、避難状況等を解析。将来の災害における避難情報の発令エリア・タイミングの絞り込みや発令による効果等を可視化することで、自治体の避難オペレーションの向上を目指しています。</p>
+                            <ul class="research_detail_item is_blue">
+                                <li class="research_detail_list">ダミーです。</li>
+                                <li class="research_detail_list">ダミーです。</li>
+                                <li class="research_detail_list">ダミーです。</li>
+                            </ul>
+                        </div>
+                        <button type="button" class="research_detail_button js_accordion_trigger arrow_bounce" aria-controls="research-detail-accordion">
+                            この研究について、さらに詳しく
+                            <ArrowIcon class="research_detail_button_arrow" />
+                        </button>
+                        <div id="research-detail-accordion" class="research_detail_accordion js_accordion_body">
+                            <h2 class="research_detail_accordion_title is_blue">この文章はダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h2>
+                            <p class="research_detail_accordion_text">
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。<br>
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。そのブランドサイトでは、地域防災を方向のパートナーシップを築くためのコンテンツ。ーダーである防災研。そのブランドサイトでは、地域防災を教え、教えられるという一方的な関係性ではなく進化させる双治体と防災研とのつながりを促すプラットフォームを目指しこの文章はダミーです。これからの地域防災を創るビジョンリ教え教えられるという一方的な関係性ではなく、地域防災を共に考え進化させる双方向のパートナーシップを築く。<br>
+                                るこの文章はダミーです。これからの地域防災を創ビジョンリーダーである防災研。そのブランドサイトでは、地域防災を教え教えられるという一方的な関係性ではなく、地域自治体と防災研とのつながりを促すプラットフォームを目指します。
+                            </p>
+                            <h2 class="research_detail_accordion_title is_blue">この文章はダミーです。人流データの活用により避難予測を高度化し、適切な避難情報周知・発令タイミングを明らかにする</h2>
+                            <p class="research_detail_accordion_text">
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。地域自治体と防災研とのつながりを促すブランドサイトプラットフォームを目指します。<br>
+                                この文章はダミーです。これからの地域防災を創るビジョンリーダーである防災研。そのブランドサイトでは、地域防災を
+                            </p>
+                        </div>
+                    </div>
+                </Inner>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<style lang="scss">
+    .research{
+        
+        &_hero{
+            text-align: center;
+            background-color: g.color('bg');
+            padding-top: 45px;
+            padding-bottom: 87px;
+            @include g.mq('md') {
+                padding-top: 66px;
+                padding-bottom: 79px;
+            }
+
+            p{
+                text-align: center;
+            }
+
+            &_title{
+                background: linear-gradient(90deg, #0A50AA, #1E8CE1, #00B9D7, #00A596);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                display: inline-block;
+                margin-inline: auto;
+                font-family: g.font('en');
+                font-weight: 500;
+                font-size: 4.5rem;
+                line-height: 1.25;
+                opacity: .6;
+                @include g.mq('md') {
+                    font-size: 8.0rem;
+                }
+            }
+    
+            &_sub-title{
+                font-size: 2.4rem;
+                line-height: 1.5;
+                font-weight: bold;
+                margin-top: 26px;
+                @include g.mq('md') {
+                    font-size: 3.4rem;
+                    margin-top: 42px;
+                }
+            }
+    
+            &_text{
+                margin-top: 29px;
+                @include g.mq('md') {
+                    margin-top: 15px;
+                }
+            }
+        }
+
+        &_professor{
+            background: linear-gradient(180deg, #0A50AA, #1E8CE1, #00B9D7, #00A596);
+            color: #FAFAFA;
+            @include g.mq('md') {
+                background: linear-gradient(90deg, #0A50AA, #1E8CE1, #00B9D7, #00A596);
+            }
+            &_inner{
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                margin-inline: 50px;
+                padding-top: 40px;
+                padding-bottom: 40px;
+                @include g.mq('sm') {
+                    flex-direction: column;
+                    gap: 45px;
+                    padding-top: 60px;
+                    padding-bottom: 75px;
+                    margin-inline: 21px;
+                    position: relative;
+
+                    &::before{
+                        content: "";
+                        position: absolute;
+                        left: 0;
+                        top: 50px; 
+                        bottom: 75px; 
+                        width: 1px;
+                        background-color: #FAFAFA;
+                    }
+                }
+            }
+        }
+
+        &_content{
+            &_title-area{
+                width: 100%;
+                padding-left: 27px;
+                @include g.mq('md') {
+                    width: 64%;
+                    padding-left: 0;
+                }
+            }
+
+            &_title{
+                font-size: 2.0rem;
+                line-height: 1.5;
+                font-weight: bold;
+                @include g.mq('md') {
+                    font-size: 2.4rem;
+                    padding-bottom: 17px;
+                    border-bottom: 1px solid #FAFAFA;
+                }
+            }
+            &_profile{
+                margin-top: 15px;
+                font-size: 1.4rem;
+                line-height: 30px;
+                @include g.mq('md') {
+                    margin-top: 26px;
+                    font-size: 1.6rem;
+                    line-height: 36px;
+                }
+            }
+            &_name{
+                font-size: 2.0rem;
+                line-height: 1.5;
+                font-weight: 500;
+                @include g.mq('md') {
+                    font-size: 2.4rem;
+                }
+            }
+
+            &_image{
+                width: 240px;
+                @include g.mq('md') {
+                    width: 200px;
+                }
+            }
+        }
+
+        &_detail{
+            margin-top: 50px;
+            margin-bottom: 80px;
+            @include g.mq('md') {
+                margin-inline: 50px;
+                margin-top: 40px;
+                margin-bottom: 77px;
+            }
+
+            &.is_open{
+                margin-bottom: 80px;
+                @include g.mq('md') {
+                    margin-bottom: 100px;
+                }
+            }
+
+            &.is_open:last-child{
+                @include g.mq('sm') {
+                    margin-bottom: 55px;
+                }
+            }
+
+
+            &_title{
+                font-size: 1.6rem;
+                line-height: 1.5;
+                @include g.mq('md') {
+                    font-size: 1.8rem;
+                    width: 55%;
+                }
+            }
+
+            &_box{
+                display: grid;
+                margin-top: 20px;
+                gap: 40px;
+                @include g.mq('md') {
+                    grid-template-columns: repeat(2,1fr);
+                    gap: 100px;
+                    margin-top: 40px;
+                }
+            }
+
+            &_item{
+                text-align: center;
+                @include g.mq('sm') {
+                    width: 83%;
+                    margin-inline: auto;
+                }
+            }
+
+            &_list{
+                border-bottom: 1px solid g.color('key');
+                border-left: 1px solid g.color('key');
+                padding-bottom: 5px;
+                position: relative;
+                @include g.mq('md') {
+                    padding-bottom: 3px;
+                }
+
+            }
+
+            &_list:not(:last-child){
+                margin-bottom: 31px;
+            }
+
+            &_list:not(:last-child)::after{
+                content: "";
+                position: absolute;
+                bottom: -18px;
+                left: 0;
+                right: 0;
+                margin-inline: auto;
+                width: 15px;
+                height: 10px;
+                background-image: url("/bousai/images/research/arrow.svg");
+                background-size: contain;
+                background-repeat: no-repeat;
+            }
+
+            &_button{
+                position: relative;
+                display: flex;
+                background-color: #FFF;
+                appearance: none;
+                -webkit-appearance: none;
+                width: 100%;
+                margin-top: 61px;
+                margin-inline: auto;
+                padding: 13px 58px 13px 36px;
+                border: 1px solid g.color('key');
+                border-radius: 200px;
+                cursor: pointer;
+                font-size: 1.6rem;
+                line-height: 1.5;
+                white-space: nowrap;
+                font-family: g.font('base');
+                color: g.color('key');
+                justify-content: center;
+                transition: all 0.3s ease;
+
+                @include g.mq('md') {
+                    width: 601px;
+                    margin-top: 66px;
+                    padding: 20px 154px 19px 154px;
+                    font-size: 1.8rem;
+                }
+
+                .content_contact_button_arrow {
+				animation: arrow-bounce-out 0.3s ease;
+                }
+
+                &:hover {
+                    opacity: 0.7;
+                    .content_contact_button_arrow {
+                        animation: arrow-bounce-in 0.3s ease;
+                    }
+                }
+
+                .research_detail_button.is_active .research_detail_button_arrow {
+                    rotate: 180deg;
+                }
+
+                &_arrow{
+                    position: absolute;
+                    top: 4px;
+                    right: 36px;
+                    margin: auto 0;
+                    bottom: 0;
+                    width: 16px;
+                    height: 9px;
+                    color: g.color('key');
+                    transition: all 0.3s ease;
+                    @include g.mq('md') {
+                        width: 20px;
+                        height: 12px;
+                        top: 2px;
+                        right: 130px;
+                    }
+                }
+
+                :global(svg){
+                    pointer-events: none;
+                }
+            }
+
+            &_button.is_active .research_detail_button_arrow {
+                rotate: 180deg;
+            }
+            
+            &_accordion{
+
+                &_title{
+                    font-size: 1.6rem;
+                    line-height: 1.5;
+                    margin-top: 40px;
+                    @include g.mq('md') {
+                        font-size: 1.8rem;
+                        margin-top: 60px;
+                    }
+                }
+
+                &_text{
+                    margin-top: 20px;
+                    @include g.mq('md') {
+                        margin-top: 40px;
+                    }
+                }
+                &_text:last-child {
+                    @include g.mq('sm') {
+                        margin-top: 13px;
+                    }
+                }
+            }
+        }
+
+        &_detail:last-child {
+            @include g.mq('sm'){
+                margin-bottom: 59px;
+            }
+        }
+    }
+
+    .js_accordion_body {
+        visibility: hidden;
+        overflow: hidden;
+        opacity: 0;
+        height: 0;
+        transition: 0.4s;
+
+        &.is_active {
+            visibility: visible;
+            opacity: 1;
+        }
+    }
+
+    .is_sp{
+        display: inline;
+        @include g.mq('md') {
+            display: none;
+        }
+    }
+
+    .is_pc{
+        display: none;
+        @include g.mq('md') {
+            display: inline;
+        }
+    }
+    .is_blue{
+        color: g.color('key');
+    }
+</style>

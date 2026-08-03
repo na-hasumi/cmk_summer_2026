@@ -1,0 +1,24 @@
+/*------------------------------------------------------------------------
+	スクロール制御（src/scripts/scroll.js と対で使う）
+------------------------------------------------------------------------*/
+
+/*
+	内側スクロール領域
+
+	JS 側（scroll.js の markScrollable）がこのクラスを見て data-lenis-prevent を
+	付与し、Lenis にホイール・タッチを奪われないようにする。
+	モーダル内など「中身だけスクロールさせたい要素」には必ずこのクラスを付けること。
+*/
+.js_scrollable {
+	/* 端まで到達しても背面へスクロールを伝播させない */
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+/*
+	scroll.js の lockScroll() が付与する状態クラス
+	実際の固定は JS のインラインスタイルで行うので、ここは保険と目印を兼ねる
+*/
+body.is_fixed {
+	overflow: hidden;
+}

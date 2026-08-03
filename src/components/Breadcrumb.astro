@@ -1,0 +1,116 @@
+---
+/********************************************************************
+* パンくずリスト
+* parent1 = TOP（デフォルト。名前・リンクの上書き可）
+* 使用例（1階層）:
+*   <Breadcrumb parent2="ニュース" />
+* 使用例（2階層）:
+*   <Breadcrumb parent2="ニュース" parent2Link={BASE_DIR + 'news/'} parent3="記事タイトル" />
+* 使用例（parent1を変更）:
+*   <Breadcrumb parent1="ホーム" parent1Link="/other/" parent2="ニュース" />
+**********************************************************************/
+import { BASE_DIR } from '/src/consts';
+
+interface BreadcrumbItem {
+	name: string;
+	link?: string;
+}
+
+interface Props {
+	[key: string]: string | undefined;
+}
+
+const props = Astro.props;
+const addClass = props.addClass ?? '';
+
+const allItems: BreadcrumbItem[] = [
+	{ name: props.parent1 ?? 'TOP', link: props.parent1Link ?? BASE_DIR },
+];
+
+let i = 2;
+while (props[`parent${i}`]) {
+	allItems.push({ name: props[`parent${i}`]!, link: props[`parent${i}Link`] });
+	i++;
+}
+---
+<nav class:list={['breadcrumb', addClass]} aria-label="パンくずリスト">
+    <ol class="breadcrumb_list">
+        {allItems.map((item, index) => (
+            <li class="breadcrumb_item">
+                {index < allItems.length - 1 && item.link ? (
+                    <a href={item.link} class="breadcrumb_link">{item.name}</a>
+                ) : (
+                    <span class="breadcrumb_current" aria-current="page">{item.name}</span>
+                )}
+            </li>
+        ))}
+    </ol>
+</nav>
+
+{/* 構造化データ（JSON-LD） */}
+<script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": allItems.map((item, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": item.name,
+        ...(item.link ? { "item": item.link } : {}),
+    })),
+})} />
+
+<style lang="scss">
+    .breadcrumb {
+        width: g.$inner_min;
+        max-width: g.$inner_max;
+        position: absolute;
+        top: 74px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+
+        @include g.mq('sm') {
+            display: none;
+        }
+
+        &_list {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        &_item {
+            display: flex;
+            align-items: center;
+            color: g.color('gray');
+            font-size: 1.2rem;
+            line-height: 1.5;
+            min-width: 0;
+            flex-shrink: 0;
+
+            &:last-child {
+                flex-shrink: 1;
+            }
+
+            &:not(:last-child)::after {
+                content: '＞';
+                margin-inline: 5px;
+                flex-shrink: 0;
+            }
+
+            a, span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
+        &.is_white {
+            .breadcrumb_item {
+                color: g.color('white');
+            }
+        }
+    }
+</style>

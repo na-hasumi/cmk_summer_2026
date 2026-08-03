@@ -1,0 +1,111 @@
+---
+/********************************************************************
+ * トップへ戻るボタン
+ **********************************************************************/
+---
+
+<a class="gotop" href="#" aria-label="ページ上部へ戻る">
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="80" height="80" viewBox="0 0 80 80">
+        <defs>
+            <clipPath id="a"><rect width="80" height="80" fill="none" stroke="#0072bc" stroke-width="1"/></clipPath>
+        </defs>
+        <g transform="translate(-1060 -49)">
+            <g transform="translate(1060 49)">
+                <g clip-path="url(#a)">
+                    <circle class="gotop_circle" cx="40" cy="40" r="38.5"/>
+                </g>
+            </g>
+            <path d="M10.754,5.4a.159.159,0,0,1,.18.18V6.732a.159.159,0,0,1-.18.18H7.3a.064.064,0,0,0-.072.072V17.82a.159.159,0,0,1-.18.18H5.678a.159.159,0,0,1-.18-.18V6.984a.064.064,0,0,0-.072-.072H2.132a.159.159,0,0,1-.18-.18V5.58a.159.159,0,0,1,.18-.18Zm5.688,12.762a4.842,4.842,0,0,1-2.322-.54A3.862,3.862,0,0,1,12.554,16.1,4.489,4.489,0,0,1,12,13.842V9.558a4.439,4.439,0,0,1,.558-2.25A3.879,3.879,0,0,1,14.12,5.8a4.842,4.842,0,0,1,2.322-.54,4.881,4.881,0,0,1,2.34.54,3.879,3.879,0,0,1,1.566,1.512,4.439,4.439,0,0,1,.558,2.25v4.284a4.489,4.489,0,0,1-.558,2.259,3.862,3.862,0,0,1-1.566,1.521A4.881,4.881,0,0,1,16.442,18.162Zm0-1.494a2.6,2.6,0,0,0,2.736-2.754V9.54a2.755,2.755,0,0,0-.756-2.025,2.66,2.66,0,0,0-1.98-.765,2.63,2.63,0,0,0-1.971.765,2.774,2.774,0,0,0-.747,2.025v4.374a2.719,2.719,0,0,0,.747,2A2.647,2.647,0,0,0,16.442,16.668ZM28.466,5.382a3.96,3.96,0,0,1,1.935.459,3.224,3.224,0,0,1,1.3,1.287,3.87,3.87,0,0,1,.459,1.908,3.711,3.711,0,0,1-.468,1.89,3.229,3.229,0,0,1-1.323,1.26,4.17,4.17,0,0,1-1.971.45H25.226a.064.064,0,0,0-.072.072V17.82a.159.159,0,0,1-.18.18H23.606a.159.159,0,0,1-.18-.18V5.562a.159.159,0,0,1,.18-.18Zm-.234,5.85a2.172,2.172,0,0,0,1.593-.594,2.1,2.1,0,0,0,.6-1.566,2.072,2.072,0,0,0-2.2-2.2H25.226a.064.064,0,0,0-.072.072V11.16a.064.064,0,0,0,.072.072Z" transform="translate(1083 94.824)" fill="#0072bc"/>
+            <g class="gotop_arrow">
+                <g class="gotop_group_horizontal" transform="translate(1089.5 69.76)">
+                    <path class="gotop_line gotop_line_horizontal" d="M21,.5H0v-1H21Z" fill="#0072bc"/>
+                </g>
+                <g class="gotop_group_arrow_head" transform="translate(1067.061 56.824)">
+                    <path class="gotop_arrow_horizontal" d="M43.53,28.447,32.94,17.857,22.35,28.447l-.707-.707,11.3-11.3,11.3,11.3Z" fill="#0072bc"/>
+                </g>
+                <g class="gotop_group_vertical" transform="translate(1100 73.973)">
+                    <path class="gotop_line gotop_line_vertical" d="M.5,18.527h-1V0h1Z" fill="#0072bc"/>
+                </g>
+            </g>
+        </g>
+    </svg>
+</a>
+
+<style lang="scss">
+.gotop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 77px;
+    height: 77px;
+    background-color: transparent;
+    border-radius: 100vmax;
+    text-decoration: none;
+
+    @include g.mq('md') {
+        width: 80px;
+        height: 80px;
+    }
+
+    &:hover {
+        opacity: 1;
+
+        .gotop_line_horizontal {
+            transform: scaleX(1.3);
+        }
+
+        .gotop_line_vertical {
+            transform: scaleY(1.3);
+        }
+
+        .gotop_group_horizontal {
+            transform: translate(1089.5px, 64.204px);
+        }
+
+        .gotop_group_arrow_head {
+            transform: translate(1067.061px, 51.268px);
+        }
+    }
+
+    &_icon {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    &_text,
+    &_line,
+    &_arrow {
+        fill: g.color('key');
+    }
+
+    &_circle {
+        fill: none;
+        stroke: g.color('key');
+        stroke-width: 1;
+    }
+
+    &_arrow {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 0.4s ease;
+    }
+
+    &_line_horizontal {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 0.4s ease;
+    }
+
+    &_line_vertical {
+        transform-box: fill-box;
+        transform-origin: bottom center;
+        transition: transform 0.4s ease;
+    }
+
+    &_group_horizontal,
+    &_group_arrow_head {
+        transition: transform 0.4s ease;
+    }
+}
+</style>

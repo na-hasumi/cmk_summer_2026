@@ -1,0 +1,123 @@
+---
+import { BASE_DIR, IMG_PATH } from '/src/consts';
+---
+<div class="share">
+	<p class="share_title">SHARE</p>
+	<ul class="share_list">
+		<li class="share_item is_relative">
+			<button type="button" class="js_link_copy" aria-label="リンクをコピー">
+				<img src={IMG_PATH + 'action/linkCopy.svg'} alt="リンクコピー" width="40" height="40">
+			</button>
+			<span class="copy_balloon" aria-live="polite">コピーしました</span>
+		</li>
+		<li class="share_item">
+			<a href="mailto:?body=https://079.test55.net/bousai/action/01/" rel="nofollow noopener noreferrer">
+				<img src={IMG_PATH + 'action/mail.svg'} alt="メール" width="40" height="40">
+			</a>
+		</li>
+		<li class="share_item">
+			<a href="https://www.facebook.com/share.php?u=https://079.test55.net/bousai/action/01/" target="_blank" rel="nofollow noopener noreferrer">
+				<img src={IMG_PATH + 'action/facebook.svg'} alt="フェイスブック" width="40" height="40">
+			</a>
+		</li>
+		<li class="share_item">
+			<a href="https://social-plugins.line.me/lineit/share?url=https://079.test55.net/bousai/action/01/" target="_blank" rel="nofollow noopener noreferrer">
+				<img src={IMG_PATH + 'action/line.svg'} alt="ライン" width="40" height="40">
+			</a>
+		</li>
+		<li class="share_item">
+			<button class="share_item_meatball_menu">
+				<span></span>
+				<span></span>
+				<span></span>
+			</button>
+		</li>
+	</ul>
+	<template id="share-meatball-menu-template">
+		<div class="share_meatball_menu_inner">
+			<div class="share_meatball_menu_row">
+				<button type="button" class="share_meatball_menu_item" data-share-type="copy">
+					<img src={IMG_PATH + 'action/linkCopy.svg'} alt="リンクコピー" width="40" height="40">
+					<span class="share_meatball_menu_label">リンクをコピー</span>
+				</button>
+				<a href="mailto:?body=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" rel="nofollow noopener noreferrer">
+					<img src={IMG_PATH + 'action/mail.svg'} alt="メール" width="40" height="40">
+					<span class="share_meatball_menu_label">メールで送る</span>
+				</a>
+			</div>
+			<div class="share_meatball_menu_row">
+				<a href="https://www.facebook.com/share.php?u=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+					<img src={IMG_PATH + 'action/facebook.svg'} alt="フェイスブック" width="40" height="40">
+					<span class="share_meatball_menu_label">Facebookでシェアする</span>
+				</a>
+				<a href="https://social-plugins.line.me/lineit/share?url=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+					<img src={IMG_PATH + 'action/line.svg'} alt="ライン" width="40" height="40">
+					<span class="share_meatball_menu_label">LINEでシェアする</span>
+				</a>
+			</div>
+			<div class="share_meatball_menu_row">
+				<a href="https://twitter.com/intent/tweet?url=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+					<img src={IMG_PATH + 'action/x.svg'} alt="エックス" width="40" height="40">
+					<span class="share_meatball_menu_label">Xでシェアする</span>
+				</a>
+				<a href="https://www.threads.net/share?url=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+					<img src={IMG_PATH + 'action/threads.svg'} alt="スレッズ" width="40" height="40">
+					<span class="share_meatball_menu_label">Threadsでシェアする</span>
+				</a>
+			</div>
+		</div>
+	</template>
+	<template id="share-meatball-popup-template">
+		<div class="share_popup js_popup_body">
+			<div class="share_popup_overlay js_popup_overlay" aria-hidden="true"></div>
+			<div class="share_popup_display js_popup_display" role="dialog" aria-modal="true" aria-label="共有メニュー">
+				<div class="share_popup_contents js_popup_contents">
+					<div class="share_popup_header">
+						<p class="share_popup_title">SHARE</p>
+						<button type="button" class="share_popup_close js_popup_close" aria-label="閉じる">×</button>
+					</div>
+					<div class="share_meatball_menu share_meatball_menu--popup">
+						<ul class="share_meatball_menu_list">
+							<li class="share_meatball_menu_list_item">
+								<button type="button" class="share_meatball_menu_item" data-share-type="copy">
+									<img src={IMG_PATH + 'action/linkCopy.svg'} alt="リンクコピー" width="40" height="40">
+									<span class="share_meatball_menu_label">リンクをコピー</span>
+								</button>
+							</li>
+							<li class="share_meatball_menu_list_item">
+								<a href="mailto:?body=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" rel="nofollow noopener noreferrer">
+									<img src={IMG_PATH + 'action/mail.svg'} alt="メール" width="40" height="40">
+									<span class="share_meatball_menu_label">メールで送る</span>
+								</a>
+							</li>
+							<li class="share_meatball_menu_list_item">
+								<a href="https://www.facebook.com/share.php?u=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+									<img src={IMG_PATH + 'action/facebook.svg'} alt="フェイスブック" width="40" height="40">
+									<span class="share_meatball_menu_label">Facebookでシェアする</span>
+								</a>
+							</li>
+							<li class="share_meatball_menu_list_item">
+								<a href="https://social-plugins.line.me/lineit/share?url=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+									<img src={IMG_PATH + 'action/line.svg'} alt="ライン" width="40" height="40">
+									<span class="share_meatball_menu_label">LINEでシェアする</span>
+								</a>
+							</li>
+							<li class="share_meatball_menu_list_item">
+								<a href="https://twitter.com/intent/tweet?url=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+									<img src={IMG_PATH + 'action/x.svg'} alt="エックス" width="40" height="40">
+									<span class="share_meatball_menu_label">Xでシェアする</span>
+								</a>
+							</li>
+							<li class="share_meatball_menu_list_item">
+								<a href="https://www.threads.net/share?url=https://079.test55.net/bousai/action/01/" class="share_meatball_menu_item" target="_blank" rel="nofollow noopener noreferrer">
+									<img src={IMG_PATH + 'action/threads.svg'} alt="スレッズ" width="40" height="40">
+									<span class="share_meatball_menu_label">Threadsでシェアする</span>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</template>
+</div>

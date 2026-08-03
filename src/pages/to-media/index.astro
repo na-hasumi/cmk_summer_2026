@@ -1,0 +1,304 @@
+---
+/********************************************************************
+ * 	TOP
+ **********************************************************************/
+ import { BASE_DIR, IMG_PATH } from '/src/consts';
+import Layout from '@layouts/Layout.astro';
+import Inner from '@components/Inner.astro';
+import ContentBox from '@components/ContentBox.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ArrowIcon from '@components/ArrowIcon.astro';
+
+const meta = { 
+	title: 'メディアの皆さまへ',
+	description: '人々の防災意識を変え、地域防災をアップデートするべく、NTT東日本 防災研究所「防災研」はもちうる知見の速やかな共有を心がけていますが、メディアの皆さまのご協力も欠かせません。ご連絡、ご相談等はご遠慮なく、ぜひ一度お問い合わせください。'
+};
+const contentsData = [
+  {
+    number: '01',
+    title: '取材撮影をご希望の方',
+    text: 'この文章はダミーです。分析に基づく道路台帳の作成など、具体的なソリューションをご提案します。',
+    img: 'to-local/dummy.webp'
+  },
+  {
+    number: '02',
+    title: '当所研究員の寄稿やメディア出演をご希望の方',
+    text: 'この文章はダミーです。分析に基づく道路台帳の作成など、具体的なソリューションをご提案します。',
+    img: 'to-local/dummy.webp'
+  },
+  {
+    number: '03',
+    title: '当所HPの記事の転載や引用をご希望の方',
+    text: 'この文章はダミーです。分析に基づく道路台帳の作成など、具体的なソリューションをご提案します。',
+    img: 'to-local/dummy.webp'
+  },
+  {
+    number: '04',
+    title: '研究の最新情報、進捗を知りたい方',
+    text: 'この文章はダミーです。分析に基づく道路台帳の作成など、具体的なソリューションをご提案します。',
+    img: 'to-local/dummy.webp'
+  },
+  {
+    number: '05',
+    title: '近日中に開催されるイベント等を知りたい方',
+    text: 'この文章はダミーです。分析に基づく道路台帳の作成など、具体的なソリューションをご提案します。',
+    img: 'to-local/dummy.webp'
+  },
+  {
+    number: '06',
+    title: '研究施設・設備の見学をご希望の方',
+    text: 'この文章はダミーです。分析に基づく道路台帳の作成など、具体的なソリューションをご提案します。',
+    img: 'to-local/dummy.webp'
+  }
+  
+];
+---
+<Layout pageId="to-media" title={meta.title} description={meta.description}>
+    <Breadcrumb parent2="メディアの皆さまへ" />
+    <div class="main">
+        <div class="mv">
+            <div class="mv_image">
+                <figure>
+                    <img src={IMG_PATH + "to-media/mv_to-media.webp"}>
+                </figure>
+            </div>
+            <div class="mv_textarea">
+                <p class="mv_title">メディアの皆さまへ</p>
+                <p class="mv_text">人々の防災意識を変え、<br class="is_sp">地域防災をアップデートするべく、<br>防災研はもちうる知見の速やかな共有を<br class="is_sp">心がけていますが、<br class="is_pc">情報の拡散には依然、<br class="is_sp">メディアの皆さまのご協力も欠かせません。<br>下記に当てはまる方をはじめ、<br>防災研へのご連絡・ご相談を希望される方は<br>お気軽にお問い合わせください。</p>
+            </div>
+        </div>
+        <div class="content">
+            <Inner>
+                <div class="content_box">
+                    <ContentBox contents={contentsData} />
+                    <div class="content_inquiry">
+                        <div class="content_contact">
+                            <p class="content_contact_title">CONTACT</p>
+                            <p class="content_contact_text">防災研へのお問い合わせ</p>
+                            <a href="https://form.business.ntt-east.co.jp/a?formId=pf3834inq&type=A" target="_blank" class="content_contact_button arrow_bounce_white">
+                                <p class="content_contact_button_text">お問い合わせフォーム</p>
+                                <ArrowIcon class="content_contact_button_arrow" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </Inner>
+        </div>
+    </div>
+</Layout>
+
+<style lang="scss">
+    .main {
+        position: relative;
+        margin-top: 0;
+    }
+
+    .mv{
+        
+        @include g.mq('md') {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto; 
+			padding-top: 85px;
+            padding-bottom: 102px;
+            padding-left: 54px;
+            display: flex;
+            gap: 37px;
+		}
+
+        &_image{
+            width: 448px;
+            height: 448px;
+            @include g.mq('sm'){
+                width: 266px;
+                height: 266px;
+                opacity: 0.3;
+                position: absolute;
+                top: 0;
+                right: 0;
+                z-index: -1;
+            }
+        }
+
+        &_textarea{
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+            padding-right: 70px;
+
+            @include g.mq('sm') {
+                padding: 90px 20px 53px 20px;
+            }
+        }
+
+        &_title{
+            font-size: 2.4rem;
+            line-height: 1.5;
+            font-weight: bold;
+            
+            @include g.mq('md'){
+                font-size: 4.2rem;
+
+            }
+        }
+
+
+        &_text{
+            font-size: 1.4rem;
+            line-height: 25px;
+
+            @include g.mq('md'){
+                font-size: 1.6rem;
+                line-height: 28px;
+            }
+        }
+    }
+
+    .content{
+        &_box{
+            margin-inline: auto;
+            min-width: 335px;
+            @include g.mq('md') {
+                max-width: 1000px;
+            }
+        }
+
+        &_inquiry{
+            margin-top: 100px;
+
+            @include g.mq('md') {
+                margin-top: 200px;
+                
+            }
+
+            &_textarea{
+                margin-bottom: 30px;
+                @include g.mq('md') {
+                    margin-bottom: 55px;
+                }
+            }
+
+            &_title{
+                font-size: 2.0rem;
+                font-weight: bold;
+                line-height: 1.5;
+                margin-bottom: 10px;
+
+                @include g.mq('md') {
+                    font-size: 2.4rem;
+                    margin-bottom: 8px;
+                }
+            }
+
+            &_text{
+                font-size: 1.4rem;
+                line-height: 25px;
+                @include g.mq('md') {
+                    font-size: 1.6rem;
+                    line-height: 28px;
+                }
+            }
+        }
+
+        &_contact{
+            background: linear-gradient(90deg, #0A50AA, #1E8CE1, #00B9D7, #00A596);
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            padding-top: 141px;
+            padding-bottom: 142px;
+            color: #FAFAFA;
+            @include g.mq('md'){
+                padding-top: 105px;
+                padding-bottom: 125px;
+            }
+
+            &_title{
+                text-align: center;
+                opacity: 0.5;
+                font-family: g.font('en');
+                font-size: 5.5rem;
+                line-height: 56px;
+                @include g.mq('md') {
+                    font-size: 10.0rem;
+                    line-height: 125px;
+                }
+            }
+
+            &_text{
+                text-align: center;
+                font-size: 2.0rem;
+                font-weight: bold;
+                line-height: 1.5;
+                margin-top: 7px;
+                @include g.mq('md') {
+                    font-size: 2.4rem;
+                }
+            }
+
+            &_button{
+                position: relative;
+                display: flex;
+                background-color: rgba(250, 250, 250, 0.4);
+                max-width: 335px;
+                margin-top: 45px;
+                margin-inline: auto;
+                padding: 22px 66px 24px 66px;
+                border: 1px solid #FAFAFA;
+                border-radius: 200px;
+                cursor: pointer;
+                justify-content: center;
+                
+                @include g.mq('md') {
+                    max-width: 601px;
+                    margin-top: 49px;
+                    padding: 30px 199px 29px 200px;
+                }
+
+                &_text{
+                    font-size: 1.6rem;
+                    line-height: 1.5;
+                    white-space: nowrap;
+                    text-align: center;
+                    @include g.mq('md') {
+                        font-size: 1.8rem;
+                    }
+                }
+
+                &_arrow{
+                    position: absolute;
+                    top: 0;
+                    right: 66px;
+                    margin: auto 0;
+                    bottom: 0;
+                    width: 16px;
+                    height: 9px;
+                    rotate: -90deg;
+                    color: #FAFAFA;
+                    
+                    @include g.mq('md') {
+                        right: 178px;
+                    }
+                }
+            }
+        }
+    }
+
+    .is_sp{
+        display: inline;
+        @include g.mq('md') {
+            display: none;
+        }
+    }
+
+    .is_pc{
+        display: none;
+        @include g.mq('md') {
+            display: inline;
+        }
+    }
+</style>

@@ -1,0 +1,123 @@
+/**************************************************************************
+    変数
+**************************************************************************/
+@use 'variables' as vars;
+
+$img_path: '#{vars.$app-base-path}img/';
+
+// ブレイクポイント
+$breakpoints: (
+    'xs': '(max-width: 375px)',
+    'sm': '(max-width: 767px)',
+    'md': '(min-width: 768px)',
+    'lg': '(min-width: 992px)',
+    'lg_max': '(max-width: 991px)',
+    'xl': '(min-width: 1260px)',
+    'xl_max': '(max-width: 1259px)',
+)!default;
+
+// インナー幅
+$inner_max: 1200px;
+$inner_max_small: 960px;
+$inner_min: 92%;
+
+// ヘッダーの高さ
+$header_h: (
+    'sm': 55px,
+    'lg': 92px
+);
+
+// サブナビ(SPの時下部に出現)の高さ
+$subnav_h: 50px;
+
+// フォント
+// 出力例) font('base');
+$font: (
+    'base': ("Noto Sans JP", serif),
+);
+
+// 色
+// 出力例) color('base');
+// 多次元mapの出力例) color('cat', 'event', 'performance');
+$color: (
+	'base': #000000,
+    'key': #2E3174,
+    'key_light': #00C4BA,
+    'bg': #F8F7FA,
+    'white': #fff,
+    'border': #EAEAF1,
+);
+
+// 重ね順
+$z_index: (
+    'popup': 1003,
+    'subnav': 1002,
+    'gnav': 1001,
+    'header': 1000,
+    'gotop': 999,
+);
+
+// 背景パターン
+$bg: (
+    'gradient_blue': (
+        'before': 'linear-gradient(90deg, #337f97 0, #5da6b3 50%, #337f97 100%)',
+        'after': 'linear-gradient(90deg, #251e1c 0, #eeefef 50%, #251e1c 100%)'
+    )
+);
+
+// 疑似要素の共通パターン
+@mixin bg-pseudo-elements($bg-pattern) {
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: map-get(map-get($bg, $bg-pattern), 'before');
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: map-get(map-get($bg, $bg-pattern), 'after');
+        mix-blend-mode: multiply;
+        opacity: .7;
+    }
+}
+
+// ::beforeのみのパターン
+@mixin bg-pseudo-before($bg-pattern) {
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: map-get(map-get($bg, $bg-pattern), 'before');
+    }
+}
+
+// ::afterのみのパターン
+@mixin bg-pseudo-after($bg-pattern) {
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: map-get(map-get($bg, $bg-pattern), 'after');
+        mix-blend-mode: multiply;
+        opacity: .7;
+    }
+}
