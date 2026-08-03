@@ -1,29 +1,18 @@
 {
-  "name": "",
+  "name": "cmk-summer-2026",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev --host",
     "build": "astro build",
-    "build:lowmem": "node scripts/build-lowmem.mjs",
-    "cleanup:public-images": "node scripts/cleanup-unused-public-images.mjs",
-    "cleanup:public-images:delete": "node scripts/cleanup-unused-public-images.mjs --delete",
-    "convert:publications:utf8": "node scripts/convert-publications-to-utf8.mjs",
-    "convert:topics:utf8": "node scripts/convert-topics-to-utf8.mjs",
-    "extract:publications:json": "node scripts/extract-publications-json.mjs",
-    "extract:topics:json": "node scripts/extract-topics-json.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
-    "aos": "^2.3.4",
     "astro": "^6.4.4",
     "gsap": "^3.15.0",
-    "iconv-lite": "^0.7.2",
     "lenis": "^1.3.23",
-    "swiper": "^12.2.0",
-    "the-new-css-reset": "^1.11.3"
+    "swiper": "^12.2.0"
   },
   "devDependencies": {
     "prettier": "^3.8.3",

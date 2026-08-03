@@ -1,0 +1,622 @@
+---
+/********************************************************************
+* お品書きスライダー
+*
+* 画面中央で画像が切り替わるだけのシンプルなスライダー。
+* 表示する画像は src/consts.js の ITEMS、切り替えの演出は SLIDER_EFFECT で変える。
+*
+* 3D 系のエフェクト（flip / cards / cube）はスライドを重ねて絶対配置するため、
+* 枠の大きさが中身から決まらない。そのため 1 枚目の画像の縦横比を --slider-ratio として
+* 渡し、枠のサイズを CSS 側で確定させている。
+* （＝ ITEMS の画像は縦横比を揃えて用意すること）
+**********************************************************************/
+import { ITEMS, IMG_PATH, SLIDER_HALO, SLIDER_TAPE, TAPE_TEXT } from '/src/consts';
+import 'swiper/css';
+import 'swiper/css/pagination';
+import 'swiper/css/effect-flip';
+import 'swiper/css/effect-cards';
+import 'swiper/css/effect-cube';
+
+// 枠の縦横比（高さ ÷ 幅）。画像が無い場合は A4 相当で逃がす
+const first = ITEMS[0];
+const ratio = first && first.width ? first.height / first.width : 1.414;
+
+// キラキラの粒の数（使い回すので最初に置いておくだけ。実際に飛ぶ数は画面幅で変わる）
+const SPARKLE_COUNT = 32;
+
+// テープの文字を何回繰り返すか
+// 同じ並びを2セット並べて、半分（-50%）ずらすことで途切れないループにしている。
+// 帯の長さ（＝カードの幅・高さ）より確実に長くなる数にすること。
+const TAPE_REPEAT = 6;
+const TAPE_SIDES = ['top', 'right', 'bottom', 'left'];
+---
+
+<div class="item-slider" style={`--slider-ratio: ${ratio};`}>
+	{SLIDER_HALO && (
+		<!-- 後光。カードの背後から光が差しているように見せる -->
+		<div class="item-slider_halo js_item-slider_halo" aria-hidden="true">
+			<span class="item-slider_halo_glow"></span>
+			<span class="item-slider_halo_rays"></span>
+		</div>
+	)}
+
+	<!-- 着地したときに舞うキラキラ。カードの背後に敷いて、はみ出した分だけが見える -->
+	<div class="item-slider_sparkle js_item-slider_sparkle" aria-hidden="true">
+		{Array.from({ length: SPARKLE_COUNT }).map(() => (
+			<span class="item-slider_sparkle_particle js_item-slider_particle"></span>
+		))}
+	</div>
+
+	<div class="item-slider_body swiper js_item-slider">
+		<ul class="item-slider_list swiper-wrapper">
+			{ITEMS.map((item, index) => (
+				<li class="item-slider_item swiper-slide">
+					<img
+						class="item-slider_img"
+						src={IMG_PATH + item.img}
+						alt={item.alt}
+						width={item.width}
+						height={item.height}
+						loading={index === 0 ? 'eager' : 'lazy'}
+						decoding="async"
+					/>
+				</li>
+			))}
+		</ul>
+
+		{SLIDER_TAPE && (
+			<!--
+				KEEP OUT テープ風の帯。カードの4辺に巻いて文字を一周させる。
+				スライダーの外枠（.item-slider_body）の中に置いているので、カードが浮き沈みすると
+				一緒に動く（＝カードに貼り付いて見える）。めくれるのは中のスライドだけなので裏返らない。
+			-->
+			<div class="item-slider_tape" aria-hidden="true">
+				{TAPE_SIDES.map((side) => (
+					<div class={`item-slider_tape_band item-slider_tape_band--${side}`}>
+						<div class="item-slider_tape_track">
+							{Array.from({ length: TAPE_REPEAT * 2 }).map(() => (
+								<span class="item-slider_tape_text">{TAPE_TEXT}</span>
+							))}
+						</div>
+					</div>
+				))}
+			</div>
+		)}
+	</div>
+
+	<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のお品書き"></button>
+	<button class="item-slider_arrow item-slider_arrow--next js_item-slider_next" type="button" aria-label="次のお品書き"></button>
+	<div class="item-slider_pagination js_item-slider_pagination"></div>
+</div>
+
+<script>
+import Swiper from 'swiper';
+import { Autoplay, EffectCards, EffectCube, EffectFlip, Keyboard, Navigation, Pagination } from 'swiper/modules';
+import { gsap } from 'gsap';
+import { SLIDER_EFFECT, SLIDER_HALO, SLIDER_LIFT, SLIDER_SPARKLE } from '/src/consts';
+
+// consts の 1 行で切り替えられるよう 3 種類とも読み込んでおく（未使用分も数 KB 乗る）
+const EFFECT_MODULES = {
+	flip: EffectFlip,
+	cards: EffectCards,
+	cube: EffectCube,
+};
+const effect = EFFECT_MODULES[SLIDER_EFFECT] ? SLIDER_EFFECT : 'flip';
+
+// アニメーションを控える設定なら自動再生しない
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// めくりにかける時間（ms）。下の LIFT の合計とだいたい揃えると着地が気持ちいい
+const SPEED = 700;
+
+/**
+ * 「手前に浮き上がって、ストンと落ちる」演出の調整値
+ *
+ * Swiper のエフェクトは進捗 0→1 の補間なので、途中で大きくなってから戻る山なりの動きは作れない。
+ * そこで めくり（Swiper：中のスライド）と 浮き沈み（GSAP：外枠）を分担させている。
+ * 外枠だけを動かすので、Swiper がスライドに当てる transform とはぶつからない。
+ */
+const LIFT = {
+	scale: 1.2,       // どれだけ手前に来るか（PC）
+	scale_sp: 1.05,   // 画面が狭いときは控えめに
+	y: -20,           // 浮き上がる距離（px）
+	up: 0.32,         // 浮き上がりにかける秒数
+	down: 0.36,       // 落下にかける秒数
+	squash: 0.08,     // 着地の潰れにかける秒数
+	settle: 0.4,      // 潰れが戻る（弾む）秒数
+};
+
+/**
+ * 着地の衝撃で舞うキラキラの調整値
+ *
+ * 粒はカードの背後の「広い範囲」から湧いて、カードの中心から外へ放射状に飛ぶ。
+ * カードに隠れている間は見えないので、四辺のあちこちから吹き出したように見える。
+ * 距離はカードの半径（半分の幅・高さ）に対する倍率で持つ。1 = ちょうどカードの縁。
+ */
+const SPARKLE = {
+	start: [0.4, 0.95],     // どのあたりから湧くか（0=カード中央 / 1=カードの縁）
+	end_x: [1.25, 2.4],     // 横方向にどこまで出るか（1=カードの縁）
+	end_y: [1.1, 1.5],      // 縦方向（画面が横長なので控えめに）
+	end_x_sp: [1.2, 1.9],   // SP は画面外まで飛ばさない
+	end_y_sp: [1.08, 1.35],
+	scale: [0.6, 1.4],      // 粒の大きさのばらつき
+	fall: [40, 90],         // 舞い上がったあとに落ちる距離
+	fly: 0.5,               // 飛び出しにかける秒数
+	drift: 0.95,            // 漂って消えるまでの秒数
+};
+
+const sliderEl = document.querySelector('.js_item-slider');
+const sparkleEl = document.querySelector('.js_item-slider_sparkle');
+const haloEl = document.querySelector('.js_item-slider_halo');
+const particles = Array.from(document.querySelectorAll('.js_item-slider_particle'));
+let liftTl = null;
+let burstTl = null;
+
+// 着地に合わせて後光をふっと広げる（普段の明滅・回転は CSS 側が担当）
+const flashHalo = () => {
+	if (!haloEl || reduceMotion) return;
+
+	gsap.fromTo(
+		haloEl,
+		{ scale: 0.86, opacity: 0.35 },
+		{ scale: 1, opacity: 1, duration: 0.9, ease: 'power2.out', overwrite: true }
+	);
+};
+
+// 着地の瞬間に、カードの背後からキラキラを撒く
+const burst = () => {
+	if (!sparkleEl || !particles.length || reduceMotion) return;
+
+	if (burstTl) burstTl.kill();
+	gsap.set(particles, { opacity: 0 });
+
+	const isMd = window.matchMedia('(min-width: 768px)').matches;
+	// SP は粒を半分に減らして負荷を抑える
+	const used = isMd ? particles : particles.slice(0, Math.ceil(particles.length / 2));
+	const endX = isMd ? SPARKLE.end_x : SPARKLE.end_x_sp;
+	const endY = isMd ? SPARKLE.end_y : SPARKLE.end_y_sp;
+	// カードの中心を原点にした半径
+	const halfW = (sparkleEl.offsetWidth || 300) / 2;
+	const halfH = (sparkleEl.offsetHeight || 420) / 2;
+
+	burstTl = gsap.timeline();
+
+	used.forEach((particle) => {
+		// 角度を振って、カード中心から外へ放射状に飛ばす
+		// 終点は必ず倍率 1 超え（＝カードの外）なので、どの粒も必ず縁から顔を出す
+		const angle = gsap.utils.random(0, Math.PI * 2);
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
+		const from = gsap.utils.random(SPARKLE.start[0], SPARKLE.start[1]);
+
+		const startX = cos * halfW * from;
+		const startY = sin * halfH * from;
+		const flyX = cos * halfW * gsap.utils.random(endX[0], endX[1]);
+		const flyY = sin * halfH * gsap.utils.random(endY[0], endY[1]);
+		const scale = gsap.utils.random(SPARKLE.scale[0], SPARKLE.scale[1]);
+		const delay = gsap.utils.random(0, 0.12); // 粒ごとにずらして「ぶわっ」と散らす
+
+		burstTl
+			.set(particle, {
+				xPercent: -50,
+				yPercent: -50,
+				x: startX,
+				y: startY,
+				scale: 0,
+				opacity: 1,
+				rotation: gsap.utils.random(-90, 90),
+			}, delay)
+			.to(particle, {
+				x: flyX,
+				y: flyY,
+				scale,
+				duration: SPARKLE.fly,
+				ease: 'power3.out',
+			}, delay)
+			.to(particle, {
+				x: flyX + cos * gsap.utils.random(10, 40),
+				y: flyY + gsap.utils.random(SPARKLE.fall[0], SPARKLE.fall[1]), // 最後は重力っぽく下へ
+				scale: scale * 0.2,
+				opacity: 0,
+				rotation: '+=120',
+				duration: SPARKLE.drift,
+				ease: 'power1.in',
+			}, delay + SPARKLE.fly * 0.7);
+	});
+};
+
+// 浮き上がり → 落下 → （着地でキラキラ）→ 潰れ → 弾んで戻る
+const liftAndDrop = () => {
+	if (!sliderEl || reduceMotion) return;
+
+	// 連打されたら前のモーションは捨てて、今の状態から作り直す
+	if (liftTl) liftTl.kill();
+
+	const scale = window.matchMedia('(min-width: 768px)').matches ? LIFT.scale : LIFT.scale_sp;
+
+	liftTl = gsap.timeline()
+		.to(sliderEl, { scale, y: LIFT.y, duration: LIFT.up, ease: 'power2.out' })
+		.to(sliderEl, { scale: 1, y: 0, duration: LIFT.down, ease: 'power3.in' })
+		.call(() => {
+			if (SLIDER_SPARKLE) burst();
+			if (SLIDER_HALO) flashHalo();
+		})
+		.to(sliderEl, { scaleX: 1.03, scaleY: 0.96, duration: LIFT.squash, ease: 'power2.out' })
+		.to(sliderEl, { scaleX: 1, scaleY: 1, duration: LIFT.settle, ease: 'elastic.out(1, 0.45)' });
+};
+
+// 浮き沈みを切っている場合は、切り替わりと同時に光らせる
+const onSlideChange = () => {
+	if (SLIDER_LIFT) {
+		liftAndDrop(); // 着地のタイミングで burst / flashHalo を呼ぶ
+		return;
+	}
+
+	if (SLIDER_SPARKLE) burst();
+	if (SLIDER_HALO) flashHalo();
+};
+
+new Swiper('.js_item-slider', {
+	modules: [Autoplay, Keyboard, Navigation, Pagination, EFFECT_MODULES[effect]],
+	effect,
+	loop: true,
+	speed: SPEED,
+	slidesPerView: 1,
+	grabCursor: true,
+	keyboard: { enabled: true },
+	// 使うエフェクトの設定だけが読まれるので、3種類まとめて置いておく
+	flipEffect: {
+		slideShadows: true,
+		limitRotation: true,
+	},
+	cardsEffect: {
+		slideShadows: true,
+		perSlideOffset: 10,
+		perSlideRotate: 3,
+	},
+	cubeEffect: {
+		shadow: true,
+		slideShadows: true,
+		shadowOffset: 24,
+		shadowScale: 0.92,
+	},
+	autoplay: reduceMotion
+		? false
+		: {
+			delay: 5000,
+			disableOnInteraction: false,
+			pauseOnMouseEnter: true,
+		},
+	navigation: {
+		prevEl: '.js_item-slider_prev',
+		nextEl: '.js_item-slider_next',
+	},
+	pagination: {
+		el: '.js_item-slider_pagination',
+		clickable: true,
+	},
+	on: {
+		slideChangeTransitionStart: onSlideChange,
+	},
+});
+</script>
+
+<style lang="scss">
+.item-slider {
+	position: relative;
+	width: 100%;
+
+	// 枠のサイズ。高さから幅を出しつつ、幅が画面からはみ出さないよう min() で抑える
+	--slider-h: min(56dvh, 520px);
+	--slider-w: min(calc(var(--slider-h) / var(--slider-ratio)), 74vw);
+
+	@include g.mq('md') {
+		--slider-h: min(64dvh, 820px);
+		--slider-w: min(calc(var(--slider-h) / var(--slider-ratio)), 44vw);
+	}
+
+	&_body {
+		position: relative;
+		z-index: 2; // キラキラ（1）より手前。粒がカードの背後から出てくるように見せる
+		width: var(--slider-w);
+		height: calc(var(--slider-w) * var(--slider-ratio));
+		margin-inline: auto;
+		// overflow は指定しない
+		// （Swiper の .swiper-flip / .swiper-cards / .swiper-cube が visible にする必要があるため）
+	}
+
+	// 後光。カードとぴったり同じ大きさ・位置で、いちばん奥に敷く
+	// 中身（玉・光線）はここから外へはみ出させる
+	&_halo {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		z-index: 0;
+		translate: -50% 0;
+		width: var(--slider-w);
+		height: calc(var(--slider-w) * var(--slider-ratio));
+		pointer-events: none;
+	}
+
+	// ぼんやりした光の玉
+	&_halo_glow {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		translate: -50% -50%;
+		width: calc(var(--slider-w) * 2.2);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(
+			closest-side,
+			rgba(255, 255, 255, 0.32) 0%,
+			rgba(g.color('key'), 0.26) 36%,
+			rgba(g.color('sub'), 0.12) 60%,
+			transparent 100%
+		);
+		animation: breath 9s ease-in-out infinite;
+
+		@include g.reduce_motion {
+			animation: none;
+		}
+	}
+
+	// 放射状に伸びる光線。ゆっくり回して生きている感じを出す
+	&_halo_rays {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		translate: -50% -50%;
+		rotate: 0deg; // translate とは別プロパティなので回転と併用できる
+		width: calc(var(--slider-w) * 2.2);
+		aspect-ratio: 1;
+		background: repeating-conic-gradient(
+			from 0deg,
+			rgba(255, 255, 255, 0.16) 0deg 3deg,
+			transparent 3deg 11deg
+		);
+		// 中心と外周をぼかして、カードの裏から差してくるように見せる
+		-webkit-mask-image: radial-gradient(closest-side, transparent 14%, #000 36%, transparent 76%);
+		mask-image: radial-gradient(closest-side, transparent 14%, #000 36%, transparent 76%);
+		animation: halo_spin 40s linear infinite;
+
+		@include g.reduce_motion {
+			animation: none;
+		}
+	}
+
+	// キラキラを撒く範囲。カードとぴったり同じ大きさ・位置で背後に敷く
+	&_sparkle {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		z-index: 1;
+		translate: -50% 0;
+		width: var(--slider-w);
+		height: calc(var(--slider-w) * var(--slider-ratio));
+		pointer-events: none;
+	}
+
+	// 粒。カードの中心を原点にして、JS が transform で放射状に飛ばす
+	&_sparkle_particle {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 22px;
+		height: 22px;
+		opacity: 0;
+		color: g.color('white');
+		background-color: currentColor;
+		// 四方に尖った「キラッ」の形
+		clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+
+		@include g.mq('md') {
+			// 光らせる。粒が多いので SP では効かせない
+			filter: drop-shadow(0 0 10px currentColor);
+		}
+
+		&:nth-child(3n) {
+			width: 16px;
+			height: 16px;
+			color: g.color('key');
+		}
+
+		&:nth-child(3n + 1) {
+			width: 32px;
+			height: 32px;
+			color: g.color('sub');
+		}
+	}
+
+	// KEEP OUT テープ。カードの4辺に巻きつける
+	&_tape {
+		position: absolute;
+		inset: 0;
+		z-index: 10; // スライド（Swiper が z-index: 1 を当てる）より手前
+		pointer-events: none;
+	}
+
+	/*
+		帯。4辺とも「辺の中点に中心を合わせてから回す」ので、
+		どの辺も translate: -50% -50% ＋ rotate だけで置ける。
+		回転角を 0 / 90 / 180 / 270 にすると、中の文字が一律に左→右へ流れるだけで
+		画面上は 右→下→左→上 の時計回りに一周して見える。
+	*/
+	&_tape_band {
+		position: absolute;
+		height: var(--tape-h);
+		overflow: hidden;
+		translate: -50% -50%;
+		display: flex;
+		align-items: center;
+		background-color: g.color('tape');
+		color: g.color('black');
+		border-block: 1px solid rgba(0, 0, 0, 0.35);
+		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+
+		// 横の辺はカードの幅、縦の辺はカードの高さが帯の長さになる
+		&--top {
+			top: 0;
+			left: 50%;
+			width: 100%;
+		}
+
+		&--bottom {
+			top: 100%;
+			left: 50%;
+			width: 100%;
+			rotate: 180deg;
+		}
+
+		&--right {
+			top: 50%;
+			left: 100%;
+			width: calc(var(--slider-w) * var(--slider-ratio));
+			rotate: 90deg;
+		}
+
+		&--left {
+			top: 50%;
+			left: 0;
+			width: calc(var(--slider-w) * var(--slider-ratio));
+			rotate: -90deg;
+		}
+	}
+
+	// 文字の帯。同じ並びを2セット持たせて -50% ずらすと途切れずにループする
+	&_tape_track {
+		display: flex;
+		align-items: center;
+		width: max-content;
+		animation: tape_scroll 14s linear infinite;
+
+		@include g.reduce_motion {
+			animation: none;
+		}
+	}
+
+	&_tape_text {
+		font-family: g.font('en');
+		font-size: 1.1rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0.18em;
+		white-space: nowrap;
+
+		@include g.mq('md') {
+			font-size: 1.2rem;
+		}
+
+		// 区切り
+		&::after {
+			content: '/';
+			margin-inline: 0.9em;
+			opacity: 0.45;
+		}
+	}
+
+	&_item {
+		overflow: hidden;
+		border-radius: 6px;
+		background-color: g.color('bg_deep');
+		box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+	}
+
+	&_img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	&_arrow {
+		position: absolute;
+		top: 50%;
+		translate: 0 -50%;
+		z-index: map.get(g.$z_index, 'ui');
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		border: 1px solid g.color('border');
+		background-color: rgba(255, 255, 255, 0.06);
+		backdrop-filter: blur(4px);
+		transition: background-color 0.3s ease, border-color 0.3s ease;
+
+		@include g.mq('md') {
+			width: 56px;
+			height: 56px;
+		}
+
+		&::before {
+			content: '';
+			@include g.arrow('right', 10px, 2px, g.color('base'));
+			margin-left: -3px;
+		}
+
+		&:hover {
+			background-color: rgba(255, 255, 255, 0.16);
+			border-color: g.color('key');
+		}
+
+		&.swiper-button-disabled {
+			opacity: 0.3;
+			pointer-events: none;
+		}
+
+		&--prev {
+			left: 12px;
+
+			@include g.mq('md') {
+				left: 40px;
+			}
+
+			&::before {
+				rotate: -45deg;
+				margin-left: 3px;
+			}
+		}
+
+		&--next {
+			right: 12px;
+
+			@include g.mq('md') {
+				right: 40px;
+			}
+		}
+	}
+
+	&_pagination {
+		position: relative;
+		z-index: map.get(g.$z_index, 'ui');
+		margin-top: 32px;
+		display: flex;
+		justify-content: center;
+		gap: 10px;
+
+		// Swiper が生成する要素なのでスコープの外に出す
+		:global(.swiper-pagination-bullet) {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background-color: g.color('border');
+			opacity: 1;
+			transition: background-color 0.3s ease, width 0.3s ease;
+		}
+
+		:global(.swiper-pagination-bullet-active) {
+			width: 28px;
+			border-radius: 4px;
+			background-color: g.color('key');
+		}
+	}
+}
+
+// 後光の光線をゆっくり回す（このブロックでしか使わないのでここに置く）
+@keyframes halo_spin {
+	to {
+		rotate: 360deg;
+	}
+}
+</style>

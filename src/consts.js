@@ -1,62 +1,75 @@
 /********************************************************************
 * プロジェクト共通の定数
+*
+* サイトの中身（公開先・メタ情報・お品書きの画像）は原則ここだけを書き換える。
 **********************************************************************/
+
 // 慣性スクロール（Lenis）を使うか
 // スクロール周りの不具合を切り分けるときは、まずここを false にして再現するか確認する。
-// false でもアンカースクロール・モーダル・ロックは同じ API のまま動作する。
+// false でもスクロール系 API は同じまま動作する。
 export const USE_SMOOTH_SCROLL = true;
 
 // パス
-export const BASE_HOST = 'https://www.ntt-east.co.jp/';
-export const BASE_DIR = '/bousai/'; //ルートディレクトリを下げる場合はここを変更
+// 公開先が「ドメイン直下」でない場合（例: https://example.com/cmk/）は BASE_DIR を '/cmk/' にする
+export const BASE_HOST = 'https://example.com';
+export const BASE_DIR = '/';
 export const IMG_PATH = BASE_DIR + 'images/';
 
-// ロゴリンク（それぞれ別リンク）
-export const LOGO_01_LINK = BASE_HOST; // NTT東日本
-export const LOGO_02_LINK = BASE_DIR; // 防災研
+// イベント情報（メタ情報の組み立てに使う）
+export const EVENT = {
+    name: 'コミックマーケット108',   // ※開催回は要確認
+    date: '2026.08.XX',
+    space: '東X XX-XX ab',
+    circle: 'サークル名',
+};
 
 // メタ関係
-export const SITE_NAME = 'NTT東日本 防災研究所';
-export const SITE_DESCRIPTION = 'NTT東日本 防災研究所「防災研」は、地域防災の実装支援パートナーです。NTT東日本が持つ通信・デジタル技術のノウハウを軸に、地域防災のさらなる高度化に向けたアイデア創出と、その実証・検証を行います。';
+export const SITE_NAME = `${EVENT.circle}｜${EVENT.name} お品書き`;
+export const SITE_DESCRIPTION = `${EVENT.name}（${EVENT.date}）${EVENT.space}「${EVENT.circle}」の頒布物お品書きです。`;
 export const SEPARATOR = ' | ';
+export const OGP_IMAGE = IMG_PATH + 'common/ogp.png';
 
-// グロナビ
-export const NAV_LIST = [
+// スライダーの切り替えアニメーション
+// 'flip'  … カードを裏返すようにくるくる回転して切り替わる
+// 'cards' … カードの束をめくるように切り替わる（下に次のカードが重なって見える）
+// 'cube'  … 立方体が回転して切り替わる
+export const SLIDER_EFFECT = 'flip';
+
+// 切り替わるときに、カードが手前に浮き上がってストンと落ちる動きを足すか
+// （細かい調整値は ItemSlider.astro の LIFT）
+export const SLIDER_LIFT = true;
+
+// 着地した衝撃で、カードの背後からキラキラを舞わせるか
+// （細かい調整値は ItemSlider.astro の SPARKLE）
+export const SLIDER_SPARKLE = true;
+
+// カードの背後に後光（光の玉＋放射状の光線）を出すか
+export const SLIDER_HALO = true;
+
+// カードの縁に KEEP OUT テープ風の帯を巻いて、文字を一周させるか
+export const SLIDER_TAPE = true;
+export const TAPE_TEXT = 'ZENLESS ZONE ZERO';
+
+// お品書きスライダーに表示する画像
+// - img は IMG_PATH からの相対パス
+// - width / height は「画像データの実サイズ」を入れる（規約どおり表示サイズの2倍で書き出す）
+export const ITEMS = [
     {
-        name: '私たちについて',
-        link: BASE_DIR + 'about/',
-        blank: false,
+        img: 'items/item_01.webp',
+        alt: '頒布物1のお品書き',
+        width: 1120,
+        height: 1584,
     },
     {
-        name: 'フェーズフリー 4つの行動',
-        link: BASE_DIR + 'action/',
-        blank: false,
+        img: 'items/item_02.webp',
+        alt: '頒布物2のお品書き',
+        width: 1120,
+        height: 1584,
     },
     {
-        name: '共同研究',
-        link: BASE_DIR + 'research/',
-        blank: false,
+        img: 'items/item_03.webp',
+        alt: '頒布物3のお品書き',
+        width: 1120,
+        height: 1584,
     },
-    {
-        name: '私たちとできること',
-        link: '',
-        blank: false,
-        children: [
-            {
-                name: '地域・自治体の皆さまへ',
-                link: BASE_DIR + 'to-local/',
-                blank: false,
-            },
-            {
-                name: '企業・教育・研究機関の皆さまへ',
-                link: BASE_DIR + 'to-company/',
-                blank: false,
-            },
-            {
-                name: 'メディアの皆さまへ',
-                link: BASE_DIR + 'to-media/',
-                blank: false,
-            },
-        ]
-    }
 ];

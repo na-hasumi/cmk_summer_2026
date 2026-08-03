@@ -8,11 +8,21 @@
 > だけのポインタなので、**内容を更新するときは原則この `AGENTS.md` だけを編集**してください。
 > ChatGPT（ブラウザ版）など、リポジトリを自動で読まないツールを使う場合は、このファイルを手動で渡してください。
 
+## このサイトについて
+
+コミックマーケット用の **お品書きサイト**。ページは `/`（トップ）の **1ページのみ**。
+
+- ヘッダー・フッター・グローバルナビは **存在しない**
+- 画面中央に「画像が切り替わるスライダー」があるだけの構成
+- 背景やパーツにアニメーションを効かせて見せるサイトなので、**演出まわりのコードが主役**になる
+
+ページを増やす予定はない。何かを足すときは、まず「1ページに収まらないか」を検討する。
+
 ## 技術スタック
 
 - **フレームワーク**: [Astro](https://astro.build/) v6（静的サイト生成 / SSG）
 - **構成要素**: `.astro` テンプレート + バニラ JS（`src/scripts/`）+ SCSS（`src/styles/`）
-- **主な外部ライブラリ**: `gsap` / `lenis` / `swiper` / `aos`（`package.json` 参照）
+- **主な外部ライブラリ**: `swiper`（スライダー）/ `gsap`（登場アニメーション）/ `lenis`（慣性スクロール）
 
 ## 開発コマンド
 
@@ -20,39 +30,46 @@
 npm ci             # 依存インストール（初回・CI）
 npm run dev        # 開発サーバ（--host 付き）
 npm run build      # 本番ビルド（dist/ 配下に出力）
-npm run build:lowmem  # 低メモリ環境向けビルド（minify 抑制）
 npm run preview    # ビルド成果物のプレビュー
 ```
-
-ユーティリティ系は `package.json` の `scripts` を参照（画像クリーンアップ、UTF-8 変換、JSON 抽出など）。
 
 ## ディレクトリ構成
 
 ```
 src/
-  consts.js          プロジェクト固有定数を集約（ここを書き換えて使う）
-  middleware.ts      dev 環境の URL 正規化（.html / index.html を吸収）
+  consts.js          プロジェクト固有の値を集約（公開先・イベント情報・お品書き画像）
   layouts/
-    Layout.astro     全ページ共通レイアウト。<head>・共通スクリプト読込はここ
-  pages/             ルーティング（ファイル＝URL）
-  components/        再利用 .astro コンポーネント
+    Layout.astro     共通レイアウト。<head>・背景・共通スクリプト読込はここ
+  pages/
+    index.astro      唯一のページ
+  components/
+    BgAnimation.astro  画面全体に敷く背景アニメーション（奥の背景＋手前の霧の2層）
+    ItemSlider.astro   お品書きスライダー
   scripts/           クライアント JS（ESM、default export 中心）
-  styles/            SCSS / CSS
-    global/          変数・mixin・関数（_index.scss が @forward の集約）
-    program/         JS と連動する機能単位の SCSS（accordion, popup など）
-    documents/       既存 HTML 資料用の素の CSS
-astro.config.mjs     ビルド設定・エイリアス・カスタム統合・SCSS 設定
-scripts/             Node 製のビルド/メンテ用スクリプト（src/scripts とは別物）
-public/              そのまま配信される静的アセット
+  styles/            SCSS
+    global/          変数・mixin・関数・共通キーフレーム（_index.scss が @forward の集約）
+    program/         JS と連動する機能単位の SCSS
+astro.config.mjs     ビルド設定・エイリアス・SCSS 設定
+public/              そのまま配信される静的アセット（お品書き画像・OGP・favicon）
 ```
 
 ## 重要な規約
 
 ### 1. プロジェクト固有の値は `src/consts.js` に集約
 
-公開ホスト・ベースディレクトリ（`BASE_DIR`）・画像パス・サイト名/説明・メタ情報・
-グローバルナビ（`NAV_LIST`）などをここで一元管理する。
-`BASE_DIR` を変えるとサイト全体の公開ルートが変わる。
+公開ホスト・ベースディレクトリ（`BASE_DIR`）・画像パス・イベント情報（`EVENT`）・
+メタ情報・**スライダーに出す画像（`ITEMS`）** をここで一元管理する。
+
+- 中身の差し替え（お品書き画像の追加・削除）は `ITEMS` の編集だけで済むようにしておくこと。
+  コンポーネント側に画像パスを直書きしない。
+- `BASE_DIR` を変えるとサイト全体の公開ルートが変わる（サブディレクトリ公開時は `'/xxx/'`）。
+- `SLIDER_EFFECT` でスライダーの切り替え演出を変える（`'flip'` / `'cards'` / `'cube'`）。
+  3種類とも `ItemSlider.astro` が読み込んでおり、値を書き換えるだけで切り替わる。
+- `SLIDER_LIFT` / `SLIDER_SPARKLE` / `SLIDER_HALO` で、「手前に浮き上がってストンと落ちる」動き、
+  着地でキラキラが舞う演出、背後の後光の ON/OFF をそれぞれ切り替える。
+  Swiper のエフェクトは進捗 0→1 の補間なので山なりの動きが作れない。そのため
+  **めくり（Swiper：中のスライド）と 浮き沈み（GSAP：外枠 `.item-slider_body`）を分担**させている。
+  外枠にしか触らないので Swiper の transform とはぶつからない。この分担は崩さないこと。
 
 ### 2. パスエイリアス（import 時は必ずこれを使う）
 
@@ -69,22 +86,18 @@ public/              そのまま配信される静的アセット
 - 定数は `import { ... } from '/src/consts'`（絶対パス）または相対パスで読む。
 - **存在しないエイリアスを使うとビルドが解決エラーになる**ので注意。
 
-### 3. ビルド出力形式
+### 3. ビルド出力
 
-- `build.format: 'file'` → `src/pages/foo/index.astro` は `dist/.../foo.html` に出力。
-- `astro.config.mjs` のカスタム統合で出力後にディレクトリ構成を調整：
-  - `flattenDocuments` / `flattenPublications`: `xxx/index.html` → `xxx.html`
-  - `moveIndexRoutesToDirectory`: 一部を `xxx.html` → `xxx/index.html` に戻す
-- 出力先は `BASE_DIR` を含む `dist/` 配下（`outDir: './dist' + BASE_DIR`）。
+`dist` + `BASE_DIR` 配下に出力される（`outDir: './dist' + BASE_DIR`）。
+1ページなので特別な後処理はしていない。`dist/index.html` と `_astro/`・`images/` がそのまま公開物。
 
 ### 4. クライアントスクリプトの読み込み
 
-全ページ共通の JS は `src/layouts/Layout.astro` 末尾の `<script>` で一括 import・初期化している。
-新しい共通スクリプトを追加するときはここに追記する。各スクリプトは `src/scripts/` に
-1ファイル1機能・`export default` で置くのが慣例。
+全ページ共通の JS は `src/layouts/Layout.astro` 末尾の `<script>` で import・初期化している。
+機能単位のスクリプトは、その機能を持つコンポーネントの `<script>` に書く（例: `ItemSlider.astro` の Swiper 初期化）。
+`src/scripts/` には 1ファイル1機能・`export default` で置くのが慣例。
 
-**初期化順序**: `initScroll()` はスクロール制御の土台なので必ず先頭で呼ぶ。他のスクリプトは
-初期化済みであることを前提にしてよい（詳細は「重要な規約 5.」）。
+**初期化順序**: `initScroll()` はスクロール制御の土台なので必ず先頭で呼ぶ。
 
 ### 5. スクロール制御は `src/scripts/scroll.js` 経由でのみ行う（重要）
 
@@ -96,7 +109,7 @@ body 固定は Lenis の内部スクロール位置と同期が取れず不具�
 |-----|------|
 | `initScroll({ smooth })` | 初期化。**他のどのスクリプトより先に**呼ぶ（`Layout.astro` で実施済み） |
 | `scrollToPos(pos, opts)` | 座標へスクロール |
-| `scrollToEl(el, opts)` | 要素へスクロール（`offset` にヘッダー分を負値で渡す） |
+| `scrollToEl(el, opts)` | 要素へスクロール |
 | `lockScroll()` / `unlockScroll()` | モーダル等の背面スクロール停止・解除（入れ子可） |
 | `markScrollable(root)` | 後から DOM に足した内側スクロール領域を登録 |
 
@@ -106,18 +119,14 @@ body 固定は Lenis の内部スクロール位置と同期が取れず不具�
 - 「Lenis があれば A、なければ B」という分岐を呼び出し側に書かない。
   `scroll.js` の API は慣性スクロール無効時も同じ結果になるよう実装されている。
 - body を `position: fixed` にして `window.scrollTo` で戻す固定方法は使わない（`lockScroll()` を使う）。
-- `a[href*="#"]` に個別に click を登録しない。アンカーは `smoothScroll.js` が document への
-  委譲で一括処理している（resize などでハンドラが多重登録される事故を防ぐため）。
 
 **内側スクロール領域を作るときは `.js_scrollable` を付ける**
 
 Lenis はホイール／タッチを奪うため、**目印がない要素は `overflow: auto` にしてもスクロールしない**。
-モーダル内・横スクロール表・サイドバーなど「中身だけ動かしたい要素」には必ず `.js_scrollable` を付ける。
+モーダル内・横スクロール表など「中身だけ動かしたい要素」には必ず `.js_scrollable` を付ける。
 `initScroll()` 時に `data-lenis-prevent` が自動で付与され、`styles/program/scroll.scss` が
 `overscroll-behavior: contain` を当てる。
-
-ページ読み込み後に DOM へ追加した要素は自動付与の対象外なので、追加直後に
-`markScrollable(追加した要素)` を呼ぶこと（`popup.js` が実例）。
+ページ読み込み後に DOM へ追加した要素は自動付与の対象外なので、追加直後に `markScrollable(追加した要素)` を呼ぶ。
 
 **不具合の切り分け**
 
@@ -125,13 +134,33 @@ Lenis はホイール／タッチを奪うため、**目印がない要素は `o
 Lenis を使わずネイティブスクロールで全機能が動くので、Lenis 起因かどうかが一手で分かる。
 `prefers-reduced-motion: reduce` の環境でも自動的に同じ経路になる。
 
-### 6. 画像は必ず 2 倍（@2x / Retina）で書き出す
+### 6. アニメーションの方針
+
+演出が主役のサイトなので、書き方を揃えておく。
+
+- **ループし続ける装飾**（背景の漂い・明滅など）は **CSS アニメーション**で書く。
+  使い回すキーフレームは `src/styles/global/_animation.scss`、そのブロックでしか使わないものは
+  ブロックの SCSS 内に置く。
+- **登場・インタラクションの演出**は **GSAP** を使う。
+  `gsap.from()`（現在の状態へ向かって動かす）で書き、**JS が動かなくても中身が見える**状態を保つ。
+  CSS で `opacity: 0` にして JS で戻す書き方はしない。
+- **`prefers-reduced-motion: reduce` では必ず動きを止める**。
+  - CSS: `@include g.reduce_motion { animation: none; }`
+  - JS: `window.matchMedia('(prefers-reduced-motion: reduce)').matches` で分岐（Swiper の autoplay も止める）
+- スクロール連動を足すなら GSAP ScrollTrigger を使う。Lenis との同期は `scroll.js` が済ませているので、
+  呼び出し側で `ScrollTrigger.update()` を呼ぶ必要はない。
+
+### 7. 画像は必ず 2 倍（@2x / Retina）で書き出す
 
 デザインツールなどから画像を書き出す・生成する際は、**表示サイズの 2 倍の解像度**で書き出すこと。
 高精細（Retina）ディスプレイでの表示のぼやけを防ぐため、これは必須の規約とする。
 
 - 例: 表示上 `400 × 300px` で配置する画像は、実データを `800 × 600px` で書き出す。
 - HTML/CSS 側では表示サイズ（等倍のピクセル値）で指定し、画像データだけを 2 倍にする。
+- `ITEMS` の `width` / `height` には **画像データの実サイズ**（2倍側）を入れる。
+- **お品書き画像は全部同じ縦横比で用意する**。スライダーの 3D エフェクトはスライドを重ねて
+  絶対配置するため枠の大きさが中身から決まらず、`ItemSlider.astro` が `ITEMS[0]` の縦横比を
+  `--slider-ratio` として CSS に渡して枠を確定させている（比率が違う画像は上下に余白が出る）。
 
 ---
 
@@ -143,22 +172,21 @@ Lenis を使わずネイティブスクロールで全機能が動くので、Le
 ### 命名規則（BEM 派生）
 
 - **Block（ブロック）**: 小文字。複数語は **ケバブケース**（ハイフン）でつなぐ。
-  - 例: `.about` / `.phase-free` / `.go-top`
+  - 例: `.top` / `.item-slider` / `.bg-anim`
 - **Element（要素）**: ブロック名に **アンダースコア 1 つ（`_`）** を付けて連結する。
-  - 例: `.about_title` / `.about_video` / `.phase-free_header`
+  - 例: `.item-slider_img` / `.bg-anim_blob`
   - **アンダースコアは「`__`（2 つ）」ではなく必ず「`_`（1 つ）」**。
 - **入れ子の要素もアンダースコア 1 つでフラットに連結する**（クラス名で階層を表現）。
-  - 例: `.phase-free_action` → その中の要素は `.phase-free_action_inner` / `.phase-free_action_main` / `.phase-free_action_sub`
-  - クラス名自体が `block_parent_child` のように入れ子構造を表すネーミングになる。
+  - 例: `.item-slider_body` → その中の要素は `.item-slider_body_inner`
 - **Modifier（バリエーション）**: **ハイフン 2 つ（`--`）** で表す。
-  - 例: `.phase-free_action--communicate` / `.phase-free_action--prepare`
+  - 例: `.item-slider_arrow--prev` / `.bg-anim_blob--01`
 - **State（状態）**: `is_` 接頭辞。JS でトグルする状態を表し、`&.is_xxx` で当てる。
-  - 例: `.is_active` / `.is_scroll` / `.is_fixed` / `.is_small`
-- **JS フック**: `js_` 接頭辞。**JS が参照する目印**で、原則スタイルの当て先と兼ねる場合もあるが、
-  JS 側のセレクタとして安定させる役割。例: `.js_popup` / `.js_popup_close` / `.js_popup_body`
+  - 例: `.is_active` / `.is_fixed`
+- **JS フック**: `js_` 接頭辞。**JS が参照する目印**で、JS 側のセレクタとして安定させる役割。
+  例: `.js_item-slider` / `.js_scrollable`
 - **ヘルパー / ユーティリティ**: `hp_` 接頭辞（`src/styles/helper.scss` で自動生成、`!important` 付き）。
   - 例: `.hp_md_none`（md 以上で非表示）/ `.hp_mt_20` / `.hp_color_key` / `.hp_ta_center`
-  - 値は `consts` 由来のマップ（色・ブレイクポイント）や数値ループから生成されるので、
+  - 値は `_config.scss` のマップ（色・ブレイクポイント）や数値ループから生成されるので、
     **新しい汎用ユーティリティが欲しいときは helper.scss にルールを足す**。
 
 ### アンパサンド（`&`）の使い方 — 連結は 1 階層まで
@@ -166,34 +194,30 @@ Lenis を使わずネイティブスクロールで全機能が動くので、Le
 `&` でのセレクタ連結は **ブロックから 1 階層だけ**にとどめる設計。深いネストを作らない。
 
 ```scss
-// ✅ 良い例（popup.scss の実パターン）：ブロック直下で & を 1 階層だけ展開
-.js_popup {
-    &_body {            // → .js_popup_body
-        &.is_active { } // 状態は & で重ねてよい（これは「連結階層」ではない）
+// ✅ 良い例：ブロック直下で & を 1 階層だけ展開
+.item-slider {
+    &_arrow {                  // → .item-slider_arrow
+        &--prev { }            // モディファイアは & で重ねてよい
+        &:hover { }            // 擬似クラス・状態も OK
     }
-    &_overlay { }       // → .js_popup_overlay
-    &_close { }         // → .js_popup_close
-    &_display {
-        &:not(.is_scroll) { }   // 擬似クラス・状態はOK
-        &.is_scroll { }
-    }
+    &_pagination { }           // → .item-slider_pagination
 }
 ```
 
 ```scss
 // ❌ 避ける例：& 連結を 2 階層以上ネストしてクラス名を組み立てる
-.js_popup {
-    &_display {
-        &_inner { }     // → .js_popup_display_inner を & の多重ネストで作らない
+.item-slider {
+    &_body {
+        &_inner { }     // → .item-slider_body_inner を & の多重ネストで作らない
     }
 }
 ```
 
-- 孫要素を作りたいときは **入れ子で `&` を重ねず**、ブロック直下に `&_display_inner` のように
+- 孫要素を作りたいときは **入れ子で `&` を重ねず**、ブロック直下に `&_body_inner` のように
   1 階層で書くか、対象ブロックを起点に新しいルールとして書く。
 - `&` を使ってよいのは次のケース:
   - ブロック → 要素の **1 階層の連結**（`&_xxx`）
-  - **状態クラス**（`&.is_active`）、**擬似クラス/要素**（`&:hover` / `&::before`）、文脈条件（`&:not()`）
+  - **モディファイア**（`&--xxx`）、**状態クラス**（`&.is_active`）、**擬似クラス/要素**（`&:hover` / `&::before`）
 - 目的は「セレクタの詳細度を浅く保つ」「クラス名で全文検索しやすくする」こと。
 
 ### 値はハードコードせずグローバルのマップ／関数を使う
@@ -203,20 +227,19 @@ Lenis を使わずネイティブスクロールで全機能が動くので、Le
 
 ```scss
 color: g.color('key');                       // 色は $color マップから
-z-index: map.get(g.$z_index, 'popup');       // 重ね順は $z_index マップから
-max-width: g.$inner_max;                      // インナー幅（$inner_max / $inner_max_small / $inner_min）
-padding-top: map.get(g.$header_h, 'sm');      // ヘッダー高さ
-font-family: g.font('base');                  // フォント
+z-index: map.get(g.$z_index, 'ui');          // 重ね順は $z_index マップから
+max-width: g.$inner_max;                     // インナー幅（$inner_max / $inner_max_small / $inner_min）
+font-family: g.font('base');                 // フォント
 ```
 
 主な関数 / mixin（`src/styles/global/_function.scss`, `_mixin.scss`）:
 
 - `g.color('key')` … 色を取得（多次元キーにも対応）
-- `g.font('base')` … フォント取得
+- `g.font('base')` / `g.font('en')` … フォント取得
 - `g.get_vw($px, $viewport)` … px を vw に変換（流動サイズ用）
 - `g.mq('md')` … メディアクエリ（`@include g.mq('md') { ... }`）
+- `g.reduce_motion` … `prefers-reduced-motion: reduce` 用（`@include g.reduce_motion { ... }`）
 - `g.close_icon()` / `g.arrow()` / `g.triangle()` … アイコン系
-- `g.anchor_link()` … アンカー余白（ヘッダー高さ考慮）
 - `g.tit` / `g.subtit` … 見出しサイズ
 - `g.get_inner_side()` … インナーの片側余白
 
@@ -225,6 +248,7 @@ font-family: g.font('base');                  // フォント
 - `html { font-size: 10px }` 前提なので **`1rem = 10px`**。サイズは基本 **rem** で書く（`1.6rem = 16px`）。
 - 流動的に縮ませたい値は `g.get_vw()` を使い、上限を `min()` で抑えるのが定石。
   - 例: `font-size: min(g.get_vw(14), 1.6rem);`
+- 画面の高さいっぱいに置くものは `vh` ではなく **`dvh`**（モバイルのアドレスバーで破綻しないため）。
 - mixin 内のローカル変数は `$_` 接頭辞を付ける（例: `$_size: 30px;`）。
 
 ### ブレイクポイント
@@ -246,11 +270,11 @@ min 系（`md`/`lg`/`xl`）と max 系（`sm`/`lg_max`/`xl_max`）が両方あ�
 ### スタイルの置き場所
 
 - **コンポーネント固有**: 該当 `.astro` の `<style lang="scss">` に書く（スコープされる）。
-- **JS と連動する機能単位**: `src/styles/program/*.scss`（accordion / popup など）。
+- **JS と連動する機能単位**: `src/styles/program/*.scss`（現状は `scroll.scss` のみ）。
   ファイル先頭で `@use "/src/styles/global/index" as g;` を宣言する既存の書き方に倣う。
-- **グローバル基盤**: `src/styles/global/`。変数・mixin・関数を置き、`_index.scss` が `@forward` で集約。
+- **グローバル基盤**: `src/styles/global/`。変数・mixin・関数・共通キーフレームを置き、
+  `_index.scss` が `@forward` で集約。
   `_variables.scss` は**ビルド時に自動生成**されるので手で編集しない。
-- **既存資料の素 CSS**: `src/styles/documents/`（BEM 規約の対象外。既存物の移植用）。
 
 ### グローバル定義の自動注入
 
@@ -265,3 +289,4 @@ min 系（`md`/`lg`/`xl`）と max 系（`sm`/`lg_max`/`xl_max`）が両方あ�
 - 既存ファイルの体裁・命名（上記 BEM 規約、日本語コメント）に必ず合わせる。
 - 外部ライブラリの import 名は `package.json` の正式名に合わせる
   （例: lenis は `'lenis'`。旧名 `'@studio-freight/lenis'` ではない）。
+- `public/` にあるダミー画像（お品書き・OGP・favicon）は本番前に必ず差し替える。

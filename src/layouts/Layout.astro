@@ -1,7 +1,11 @@
 ---
-import { SITE_NAME, SITE_DESCRIPTION, SEPARATOR, BASE_HOST, BASE_DIR, IMG_PATH } from '/src/consts';
-import Header from '@components/Header.astro';
-import Footer from '@components/Footer.astro';
+/********************************************************************
+* 全ページ共通レイアウト（このサイトは1ページのみ）
+*
+* ヘッダー・フッターは持たない。背景アニメーションはここで敷く。
+**********************************************************************/
+import { SITE_NAME, SITE_DESCRIPTION, SEPARATOR, BASE_DIR, OGP_IMAGE } from '/src/consts';
+import BgAnimation from '@components/BgAnimation.astro';
 import "@styles/helper.scss";
 import "@styles/reset.scss";
 import "@styles/program/scroll.scss";
@@ -9,80 +13,45 @@ import "@styles/program/scroll.scss";
 interface Props {
 	title?: string;
 	description?: string;
-	keywords?: string;
 	pageId?: string;
-	pageSubId?: string;
 }
 
-const { title: pageTitle, description = SITE_DESCRIPTION, keywords = '' } = Astro.props;
+const {
+	title: pageTitle,
+	description = SITE_DESCRIPTION,
+	pageId = 'top',
+} = Astro.props;
+
 const title = pageTitle ? `${pageTitle}${SEPARATOR}${SITE_NAME}` : SITE_NAME;
-let { pageId = '', pageSubId = '' } = Astro.props;
 
-// HTMLタグを削除する関数（メタタグ用）
-function stripHtmlTags(input: string): string {
-	return input.replace(/<[^>]+>/g, '');
-}
-
-// メタタグ用のタイトル（HTMLタグを削除）
-const titleForMeta = stripHtmlTags(title);
-
-// メタ関係
-// build.format:'file' により pathname が /xxx.html になるため、
-// .html を除去 → /index 末尾を除去 → トレイリングスラッシュを付与して正規URLに揃える
+// 正規 URL（末尾スラッシュ付きに揃える）
 const pageUrl = new URL(
-  Astro.url.pathname
-    .replace(/\.html$/, '')
-    .replace(/\/index$/, '/')
-    .replace(/([^/])$/, '$1/'),
-  Astro.site
+	Astro.url.pathname.replace(/index\.html$/, '').replace(/([^/])$/, '$1/'),
+	Astro.site
 ).toString();
-
-/**
- * bodyのidとclassを定義
- */
-(() => {
-	//URLを配列に分割
-	const path = new URL(Astro.request.url).pathname.split('/');
-
-	// bodyのidを定義
-	pageId = (() => {
-		if (pageId) return pageId; //propsで渡されたpageIdがあればそれを優先
-		return path[2] ? path[2] : 'top'; //pathの2番目(空ならトップ)
-	})();
-	
-	// bodyのclassを定義
-	pageSubId = (() => {
-		if (pageSubId) return pageSubId; //propsで渡されたpageSubIdがあればそれを優先
-		return path[3] ? path[3] : ''; //pathの3番目
-	})();
-})();
-
-const headerWhite = true; //ヘッダーを白ベースのカラーにするかどうか
+const ogpUrl = new URL(OGP_IMAGE, Astro.site).toString();
 ---
 
 <!doctype html>
 <html lang="ja">
 <head>
 	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="generator" content={Astro.generator} />
 	<meta name="description" content={description}>
-	{keywords && keywords.trim() && (
-		<meta name="keywords" content={keywords} />
-	)}
+	<meta name="theme-color" content="#111420">
 	<!-- favicon -->
-	<link rel="shortcut icon" href={BASE_DIR + 'favicon.ico'}>
+	<link rel="icon" href={BASE_DIR + 'favicon.svg'} type="image/svg+xml">
 	<link rel="apple-touch-icon" href={BASE_DIR + 'apple-touch-icon.png'}>
 	<!-- end favicon -->
-	<title>{titleForMeta}</title>
+	<title>{title}</title>
 	<!-- OGP -->
-	<meta property="og:title" content={titleForMeta}>
+	<meta property="og:title" content={title}>
 	<meta property="og:description" content={description}>
 	<meta property="og:url" content={pageUrl}>
 	<link rel="canonical" href={pageUrl}>
-	<meta property="og:image" content={IMG_PATH + "common/ogp.jpg"}>
-	<meta name="thumbnail" content={IMG_PATH + "common/ogp.jpg"}>
-	<meta property="og:image:alt" content={titleForMeta}>
+	<meta property="og:image" content={ogpUrl}>
+	<meta property="og:image:alt" content={title}>
 	<meta property="og:type" content="website">
 	<meta property="og:locale" content="ja_JP" />
 	<meta property="og:site_name" content={SITE_NAME}>
@@ -91,26 +60,20 @@ const headerWhite = true; //ヘッダーを白ベースのカラーにするか�
 	<!-- Google Fonts -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 	<!-- end Google Fonts -->
 </head>
-<body id={ pageId ? pageId : 'top' } class={pageSubId}>
-	{pageId !== 'completed' && (
-		<Header white={headerWhite} pageId={pageId} />
-	)}
-	<main>
+<body id={pageId}>
+	<BgAnimation />
+	<main class="main">
 		<slot />
 	</main>
-	{pageId !== 'completed' && (
-		<Footer pageId={pageId} />
-	)}
 </body>
 </html>
 
 <style lang="scss" is:global>
 html {
     font-size: 10px;
-    overflow-y: scroll; /* スクロールバーを常に表示 */
     scrollbar-gutter: stable; /* スクロールバー表示/非表示でレイアウトがズレないようにする */
 }
 
@@ -122,50 +85,22 @@ body {
     line-height: 1.75;
     -webkit-text-size-adjust: 100%;
     color: g.color('base');
+    background-color: g.color('bg');
 
     /* スクロールロック中のスタイルは styles/program/scroll.scss が持つ
        （position: fixed による固定は Lenis と競合するため使わない） */
-
-	main{
-		padding-top: map.get(g.$header_h, 'sm');
-
-		@include g.mq('lg') {
-			padding-top: map.get(g.$header_h, 'lg');
-		}
-	}
 }
 
-@media print {
-	body {
-		width: 100% !important;
-		max-width: 100% !important;
-		min-width: 0 !important;
-		overflow: visible !important;
-		display: block !important;
-	}
-
-	[data-aos] {
-		visibility: visible!important;
-		opacity: 1!important;
-	}
-
-	.main .inner {
-		display: block !important;
-	}
-
-	.main .print-btn {
-		display: none;
-	}
+.main {
+    position: relative;
+    z-index: map.get(g.$z_index, 'slider');
 }
-
 
 a {
     cursor: pointer;
     transition: 0.2s;
     user-select: none; /* クリックした時に選択状態にならないようにする */
-    -moz-user-select: none; /* Firefox */
-    -webkit-user-select: none; /* Safari、Chromeなど */
-    
+
 	&:hover {
 		opacity: 0.7;
 	}
@@ -174,13 +109,7 @@ a {
 		pointer-events: none;
 		cursor: default;
 		text-decoration: none;
-		/* @include g.mq('md') {
-		} */
     }
-}
-
-p {
-    text-align: justify;
 }
 
 img {
@@ -188,79 +117,15 @@ img {
     height: auto;
     vertical-align: middle;
 }
-
-[data-aos] {
-    visibility: hidden;
-
-	&.aos-animate {
-        visibility: visible;
-    }
-}
-
-.main{
-	margin-top: 20px;
-
-	.inner{
-		display: flex;
-		gap: 53px;
-	}
-
-	.print-btn{
-		margin-left: auto;
-		width: fit-content;
-		margin-bottom: 30px;
-	}
-	
-	:has(#documents-number){
-		.print-btn{
-			margin-bottom: 0;
-		}
-	}
-
-}
-
-sub {
-	vertical-align: sub;
-	font-size: smaller;
-}
-
-sup {
-	vertical-align: super;
-	font-size: smaller;
-}
-
-small {
-    font-size: smaller;
-}
 </style>
 
 <script>
 import { initScroll } from '@scripts/scroll';
 import { USE_SMOOTH_SCROLL } from '/src/consts';
-import accordion from '@scripts/accordion';
 import adjustViewport from '@scripts/adjustViewport';
-import smoothScroll from '@scripts/smoothScroll';
-import initAOS from "@scripts/initAOS";
-import followBtn from '@scripts/followBtn';
-import gsapPin from '@scripts/gsapPin';
-import linkCopy from '@scripts/linkCopy';
-import shareMeatballMenu from '@scripts/shareMeatballMenu';
-import popup from '@scripts/popup';
 
 // スクロール制御は必ず最初に初期化する（他のスクリプトがこれに依存するため）
 initScroll({ smooth: USE_SMOOTH_SCROLL });
 
 adjustViewport();
-smoothScroll();
-accordion();
-linkCopy();
-shareMeatballMenu();
-popup();
-followBtn( {
-	enableShowOnStop: false,
-} );
-gsapPin();
-setTimeout(() => {
-	initAOS();
-}, 0);
 </script>
