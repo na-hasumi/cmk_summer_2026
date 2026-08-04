@@ -1,0 +1,104 @@
+---
+/********************************************************************
+* KEEP OUT テープ
+*
+* ページの上下に固定で貼る帯。文字が横に流れ続ける。
+* 上は左→右、下は右→左に流して、画面をぐるっと回っているように見せる。
+*
+* 文字の並びは同じセットを2つ持たせてあり、-50% ずらすことで
+* 途切れないループになる（tape_scroll）。
+**********************************************************************/
+import { TAPE_TEXT } from '/src/consts';
+
+// 文字を何回繰り返すか（1セットあたり）
+// 帯は画面幅いっぱいなので、1セットの長さがワイドディスプレイの幅を超えるようにしておく。
+const TAPE_REPEAT = 16;
+const SIDES = ['top', 'bottom'];
+---
+
+<div class="tape" aria-hidden="true">
+	{SIDES.map((side) => (
+		<div class={`tape_band tape_band--${side}`}>
+			<div class="tape_track">
+				{Array.from({ length: TAPE_REPEAT * 2 }).map(() => (
+					<span class="tape_text">{TAPE_TEXT}</span>
+				))}
+			</div>
+		</div>
+	))}
+</div>
+
+<style lang="scss">
+.tape {
+	position: fixed;
+	inset: 0;
+	z-index: map.get(g.$z_index, 'tape');
+	pointer-events: none;
+
+	&_band {
+		position: absolute;
+		left: 0;
+		width: 100%;
+		height: 38px;
+		display: flex;
+		align-items: center;
+		overflow: hidden;
+		background-color: g.color('tape');
+		color: g.color('black');
+		border-block: 1px solid rgba(0, 0, 0, 0.35);
+		box-shadow: 0 0 16px rgba(0, 0, 0, 0.5);
+
+		@include g.mq('md') {
+			height: 52px;
+		}
+
+		&--top {
+			top: 0;
+		}
+
+		// 下は逆向きに流して、上下で一周しているように見せる
+		&--bottom {
+			bottom: 0;
+
+			.tape_track {
+				animation-direction: reverse;
+			}
+		}
+	}
+
+	&_track {
+		display: flex;
+		align-items: center;
+		width: max-content;
+		// 流れる速さは「帯の全長 ÷ この秒数」で決まるので、
+		// 文字サイズや TAPE_REPEAT を変えると体感速度も変わる（小さくすると速くなる）
+		animation: tape_scroll 160s linear infinite;
+
+		@include g.reduce_motion {
+			animation: none;
+		}
+	}
+
+	&_text {
+		// Dela Gothic One（1ウェイトのみ。太さは font-weight ではなく書体で出す）
+		font-family: g.font('display');
+		font-size: 2rem;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.01em; // 書体自体が太いので字間は詰める
+		white-space: nowrap;
+		padding-right: 0.5em;   // 繰り返しどうしがくっつかない分だけの間隔
+
+		@include g.mq('md') {
+			font-size: 2.8rem;
+		}
+	}
+}
+
+// 同じ並びを2セット持たせてあるので、半分ずらすと元の見た目に戻る＝途切れない
+@keyframes tape_scroll {
+	to {
+		translate: -50% 0;
+	}
+}
+</style>

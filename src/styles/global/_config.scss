@@ -26,6 +26,7 @@ $inner_min: 92%;
 $font: (
     'base': ("Noto Sans JP", sans-serif),
     'en': ("Barlow", sans-serif),
+    'display': ("Dela Gothic One", sans-serif),  // 太いディスプレイ書体（テープなど）
 );
 
 // 色
@@ -36,9 +37,9 @@ $color: (
     'base': #ffffff,        // 基本の文字色
     'key': #ff5b8d,         // キーカラー（アクセント）
     'sub': #4dd0e1,         // サブカラー
-    'bg': #111420,          // 背景（ベース）
-    'bg_deep': #05070f,     // 背景（暗い側・グラデ用）
-    'tape': #f5e14b,        // KEEP OUT テープの帯（ハザードイエロー）
+    'bg': #0e0e11,          // 背景（ベース）
+    'bg_deep': #000000,     // 背景（暗い側・グラデ用）
+    'tape': #a9c400,        // KEEP OUT テープの帯（黒地に映えすぎないよう明度を落としたライム）
     'white': #ffffff,
     'black': #000000,
     'border': rgba(255, 255, 255, 0.24),
@@ -47,6 +48,7 @@ $color: (
 // 重ね順
 $z_index: (
     'popup': 1003,
+    'tape': 30,     // ページ上下の KEEP OUT テープ
     'ui': 20,       // 矢印・ページネーションなどの操作 UI
     'fog': 15,      // いちばん手前にかける霧（コンテンツより上）
     'slider': 10,   // お品書きスライダー本体

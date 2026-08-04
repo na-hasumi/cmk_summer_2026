@@ -2,21 +2,25 @@
 /********************************************************************
 * 背景アニメーション
 *
-* 画面全体に固定で敷く背景。ぼかした色玉と霧がゆっくり漂う。
+* 画面全体に固定で敷く背景。黒地に斜めストライプを敷き、
+* その上をぼかした色玉と霧がゆっくり漂う。
 * 演出を足すときは blob / fog を増やすか、このコンポーネント内に要素を追加する。
 * （アニメーションは prefers-reduced-motion で必ず止める）
+*
+* 重なりは DOM 順（奥 → 手前）：ストライプ → 色玉 → 霧
 *
 * ルート要素は2つある：
 *   .bg-anim       … コンテンツより奥（z-index: bg）
 *   .bg-anim-front … コンテンツより手前にかける薄い霧（z-index: fog）
 **********************************************************************/
+import BgStripe from '@components/BgStripe.astro';
 ---
 
 <div class="bg-anim" aria-hidden="true">
+	<BgStripe />
 	<div class="bg-anim_blob bg-anim_blob--01"></div>
 	<div class="bg-anim_blob bg-anim_blob--02"></div>
 	<div class="bg-anim_blob bg-anim_blob--03"></div>
-	<div class="bg-anim_grid"></div>
 	<div class="bg-anim_fog bg-anim_fog--01"></div>
 	<div class="bg-anim_fog bg-anim_fog--02"></div>
 	<div class="bg-anim_fog bg-anim_fog--03"></div>
@@ -51,12 +55,13 @@
 			animation: none;
 		}
 
+		// 黒基調なので、色はストライプが透けるくらいまで薄くしておく
 		&--01 {
 			top: -10%;
 			left: -10%;
 			width: 60vw;
 			height: 60vw;
-			background: g.color('key');
+			background: rgba(g.color('key'), 0.5);
 			animation-duration: 22s, 11s;
 		}
 
@@ -65,7 +70,7 @@
 			bottom: -10%;
 			width: 55vw;
 			height: 55vw;
-			background: g.color('sub');
+			background: rgba(g.color('sub'), 0.45);
 			animation-duration: 26s, 13s;
 			animation-delay: -6s, -3s;
 		}
@@ -75,23 +80,10 @@
 			left: 45%;
 			width: 40vw;
 			height: 40vw;
-			background: g.color('key');
+			background: rgba(g.color('key'), 0.4);
 			animation-duration: 30s, 15s;
 			animation-delay: -12s, -7s;
 		}
-	}
-
-	// 薄いグリッド。奥行きを出すための飾り
-	&_grid {
-		position: absolute;
-		inset: 0;
-		opacity: 0.12;
-		background-image:
-			linear-gradient(g.color('border') 1px, transparent 1px),
-			linear-gradient(90deg, g.color('border') 1px, transparent 1px);
-		background-size: 48px 48px;
-		-webkit-mask-image: radial-gradient(80% 60% at 50% 50%, #000 0%, transparent 100%);
-		mask-image: radial-gradient(80% 60% at 50% 50%, #000 0%, transparent 100%);
 	}
 
 	/*

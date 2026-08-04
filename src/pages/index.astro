@@ -38,13 +38,14 @@ if (body && !reduceMotion) {
 	align-items: center;
 	justify-content: center;
 	min-height: 100dvh;
-	padding: 40px 0;
+	// 上下のテープ（38 / 52px）に潜り込まないよう、その分を見込んだ余白
+	padding: 62px 0;
 	// 着地で舞うキラキラが画面外まで飛んでもスクロールバーを出さないための蓋
 	// （hidden と違い clip はスクロールできる領域を作らない）
 	overflow: clip;
 
 	@include g.mq('md') {
-		padding: 60px 0;
+		padding: 84px 0;
 	}
 
 	&_body {

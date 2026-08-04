@@ -10,7 +10,7 @@
 * 渡し、枠のサイズを CSS 側で確定させている。
 * （＝ ITEMS の画像は縦横比を揃えて用意すること）
 **********************************************************************/
-import { ITEMS, IMG_PATH, SLIDER_HALO, SLIDER_TAPE, TAPE_TEXT } from '/src/consts';
+import { ITEMS, IMG_PATH, SLIDER_HALO } from '/src/consts';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/effect-flip';
@@ -23,12 +23,6 @@ const ratio = first && first.width ? first.height / first.width : 1.414;
 
 // キラキラの粒の数（使い回すので最初に置いておくだけ。実際に飛ぶ数は画面幅で変わる）
 const SPARKLE_COUNT = 32;
-
-// テープの文字を何回繰り返すか
-// 同じ並びを2セット並べて、半分（-50%）ずらすことで途切れないループにしている。
-// 帯の長さ（＝カードの幅・高さ）より確実に長くなる数にすること。
-const TAPE_REPEAT = 6;
-const TAPE_SIDES = ['top', 'right', 'bottom', 'left'];
 ---
 
 <div class="item-slider" style={`--slider-ratio: ${ratio};`}>
@@ -63,25 +57,6 @@ const TAPE_SIDES = ['top', 'right', 'bottom', 'left'];
 				</li>
 			))}
 		</ul>
-
-		{SLIDER_TAPE && (
-			<!--
-				KEEP OUT テープ風の帯。カードの4辺に巻いて文字を一周させる。
-				スライダーの外枠（.item-slider_body）の中に置いているので、カードが浮き沈みすると
-				一緒に動く（＝カードに貼り付いて見える）。めくれるのは中のスライドだけなので裏返らない。
-			-->
-			<div class="item-slider_tape" aria-hidden="true">
-				{TAPE_SIDES.map((side) => (
-					<div class={`item-slider_tape_band item-slider_tape_band--${side}`}>
-						<div class="item-slider_tape_track">
-							{Array.from({ length: TAPE_REPEAT * 2 }).map(() => (
-								<span class="item-slider_tape_text">{TAPE_TEXT}</span>
-							))}
-						</div>
-					</div>
-				))}
-			</div>
-		)}
 	</div>
 
 	<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のお品書き"></button>
@@ -425,93 +400,6 @@ new Swiper('.js_item-slider', {
 			width: 32px;
 			height: 32px;
 			color: g.color('sub');
-		}
-	}
-
-	// KEEP OUT テープ。カードの4辺に巻きつける
-	&_tape {
-		position: absolute;
-		inset: 0;
-		z-index: 10; // スライド（Swiper が z-index: 1 を当てる）より手前
-		pointer-events: none;
-	}
-
-	/*
-		帯。4辺とも「辺の中点に中心を合わせてから回す」ので、
-		どの辺も translate: -50% -50% ＋ rotate だけで置ける。
-		回転角を 0 / 90 / 180 / 270 にすると、中の文字が一律に左→右へ流れるだけで
-		画面上は 右→下→左→上 の時計回りに一周して見える。
-	*/
-	&_tape_band {
-		position: absolute;
-		height: var(--tape-h);
-		overflow: hidden;
-		translate: -50% -50%;
-		display: flex;
-		align-items: center;
-		background-color: g.color('tape');
-		color: g.color('black');
-		border-block: 1px solid rgba(0, 0, 0, 0.35);
-		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-
-		// 横の辺はカードの幅、縦の辺はカードの高さが帯の長さになる
-		&--top {
-			top: 0;
-			left: 50%;
-			width: 100%;
-		}
-
-		&--bottom {
-			top: 100%;
-			left: 50%;
-			width: 100%;
-			rotate: 180deg;
-		}
-
-		&--right {
-			top: 50%;
-			left: 100%;
-			width: calc(var(--slider-w) * var(--slider-ratio));
-			rotate: 90deg;
-		}
-
-		&--left {
-			top: 50%;
-			left: 0;
-			width: calc(var(--slider-w) * var(--slider-ratio));
-			rotate: -90deg;
-		}
-	}
-
-	// 文字の帯。同じ並びを2セット持たせて -50% ずらすと途切れずにループする
-	&_tape_track {
-		display: flex;
-		align-items: center;
-		width: max-content;
-		animation: tape_scroll 14s linear infinite;
-
-		@include g.reduce_motion {
-			animation: none;
-		}
-	}
-
-	&_tape_text {
-		font-family: g.font('en');
-		font-size: 1.1rem;
-		font-weight: 700;
-		line-height: 1;
-		letter-spacing: 0.18em;
-		white-space: nowrap;
-
-		@include g.mq('md') {
-			font-size: 1.2rem;
-		}
-
-		// 区切り
-		&::after {
-			content: '/';
-			margin-inline: 0.9em;
-			opacity: 0.45;
 		}
 	}
 

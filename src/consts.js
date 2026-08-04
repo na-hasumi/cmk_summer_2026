@@ -46,8 +46,10 @@ export const SLIDER_SPARKLE = true;
 // カードの背後に後光（光の玉＋放射状の光線）を出すか
 export const SLIDER_HALO = true;
 
-// カードの縁に KEEP OUT テープ風の帯を巻いて、文字を一周させるか
-export const SLIDER_TAPE = true;
+// ページの上下に KEEP OUT テープ風の帯を貼って、文字を流すか
+export const SHOW_TAPE = true;
+
+// テープと背景の斜めストライプ、両方で使う文字
 export const TAPE_TEXT = 'ZENLESS ZONE ZERO';
 
 // お品書きスライダーに表示する画像

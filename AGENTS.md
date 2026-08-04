@@ -44,7 +44,9 @@ src/
     index.astro      唯一のページ
   components/
     BgAnimation.astro  画面全体に敷く背景アニメーション（奥の背景＋手前の霧の2層）
+    BgStripe.astro     背景の斜めストライプ（帯ごとに文字が上下スクロール）
     ItemSlider.astro   お品書きスライダー
+    Tape.astro         ページ上下の KEEP OUT テープ（文字が流れる帯）
   scripts/           クライアント JS（ESM、default export 中心）
   styles/            SCSS
     global/          変数・mixin・関数・共通キーフレーム（_index.scss が @forward の集約）
@@ -235,7 +237,8 @@ font-family: g.font('base');                 // フォント
 主な関数 / mixin（`src/styles/global/_function.scss`, `_mixin.scss`）:
 
 - `g.color('key')` … 色を取得（多次元キーにも対応）
-- `g.font('base')` / `g.font('en')` … フォント取得
+- `g.font('base')` / `g.font('en')` / `g.font('display')` … フォント取得
+  （`display` は Dela Gothic One。1ウェイトのみなので `font-weight` では太らせない）
 - `g.get_vw($px, $viewport)` … px を vw に変換（流動サイズ用）
 - `g.mq('md')` … メディアクエリ（`@include g.mq('md') { ... }`）
 - `g.reduce_motion` … `prefers-reduced-motion: reduce` 用（`@include g.reduce_motion { ... }`）

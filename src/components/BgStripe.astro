@@ -1,0 +1,123 @@
+---
+/********************************************************************
+* 背景の斜めストライプ
+*
+* 縦長の帯（＝ストライプ）を横に並べ、全体を傾けて斜めに見せる。
+* 帯ごとに同じ文字を縦に並べて、上下へ無限スクロールさせる（隣どうしは逆向き）。
+*
+* 文字は縁だけの見た目にしたいので、塗りを透明にして -webkit-text-stroke で
+* 輪郭だけを描いている。
+*
+* 縦書き（writing-mode: vertical-rl）にしているので、
+* 文字の並ぶ向き＝上から下、帯の中では 1 行が縦長のかたまりになる。
+**********************************************************************/
+import { TAPE_TEXT } from '/src/consts';
+
+// 帯の本数。flex: 1 で等分するので、これがそのまま帯の太さを決める（SP では後ろの数本を隠す）
+const STRIPE_COUNT = 12;
+
+// 1本の帯に文字を何回繰り返すか（1セットあたり）
+// 同じ並びを2セット持たせて -50% ずらすことで途切れないループにしている。
+// 1セットの長さが帯の高さ（画面の 165%）を超えるようにしておくこと。
+// ※ 文字を小さくするなら、1回ぶんが短くなるのでこの数も増やすこと
+const REPEAT = 4;
+---
+
+<div class="bg-stripe" aria-hidden="true">
+	{Array.from({ length: STRIPE_COUNT }).map(() => (
+		<div class="bg-stripe_col">
+			<div class="bg-stripe_track">
+				{Array.from({ length: REPEAT * 2 }).map(() => (
+					<span class="bg-stripe_text">{TAPE_TEXT}</span>
+				))}
+			</div>
+		</div>
+	))}
+</div>
+
+<style lang="scss">
+/*
+	傾けた分だけ画面からはみ出すので、縦横とも大きめに取ってから回す。
+	（画面いっぱいに見せるには、-20deg なら幅 160vw / 高さ 150vh 程度が最低ライン）
+*/
+.bg-stripe {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	rotate: -20deg;
+	width: 170vw;
+	height: 165vh;
+	display: flex;
+
+	&_col {
+		flex: 1;
+		overflow: hidden;
+		background-color: rgba(255, 255, 255, 0.012);
+
+		// SP は帯が細くなりすぎるので本数を減らす
+		@include g.mq('sm') {
+			&:nth-child(n + 7) {
+				display: none;
+			}
+		}
+
+		// 1本おきに地の明るさを変えてストライプに見せ、流れる向きも逆にする
+		&:nth-child(even) {
+			background-color: rgba(255, 255, 255, 0.05);
+
+			.bg-stripe_track {
+				animation-direction: reverse;
+			}
+		}
+
+		// 速度を少しずつ変えて、全部が揃って動かないようにする
+		&:nth-child(3n) .bg-stripe_track {
+			animation-duration: 88s;
+		}
+
+		&:nth-child(3n + 1) .bg-stripe_track {
+			animation-duration: 64s;
+		}
+	}
+
+	&_track {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+		animation: stripe_scroll 76s linear infinite;
+
+		@include g.reduce_motion {
+			animation: none;
+		}
+	}
+
+	&_text {
+		writing-mode: vertical-rl; // 上から下へ流れる縦組みにする
+		font-family: g.font('display');
+		font-size: 5.6rem;
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		padding-bottom: 0.5em; // 繰り返しどうしの間隔
+
+		// 塗りは無しで輪郭だけ
+		color: transparent;
+		-webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.18);
+
+		@include g.mq('md') {
+			font-size: 9.6rem;
+			-webkit-text-stroke-width: 2px;
+		}
+	}
+}
+
+// 同じ並びを2セット持たせてあるので、半分ずらすと元の見た目に戻る＝途切れない
+@keyframes stripe_scroll {
+	to {
+		translate: 0 -50%;
+	}
+}
+</style>

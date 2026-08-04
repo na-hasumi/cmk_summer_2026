@@ -20,6 +20,7 @@ npm run preview # ビルド成果物のプレビュー
   - `ITEMS` … スライダーに出す画像の一覧（縦横比は全部揃える）
   - `SLIDER_EFFECT` … 切り替えの演出（`'flip'` / `'cards'` / `'cube'`）
   - `SLIDER_LIFT` / `SLIDER_SPARKLE` / `SLIDER_HALO` … 浮き上がって落ちる動き／着地のキラキラ／後光の ON/OFF
+  - `SHOW_TAPE` / `TAPE_TEXT` … ページ上下の KEEP OUT テープの ON/OFF と流す文字
 - `public/images/items/` … お品書き画像（現状はダミーの単色画像）
 - `public/images/common/ogp.png` … OGP 画像（1200×630 / 現状はダミー）
 - `public/favicon.svg` / `public/apple-touch-icon.png` … アイコン（現状はダミー）
