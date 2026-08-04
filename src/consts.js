@@ -18,10 +18,15 @@ export const IMG_PATH = BASE_DIR + 'images/';
 // イベント情報（メタ情報の組み立てに使う）
 export const EVENT = {
     name: 'コミックマーケット108',   // ※開催回は要確認
-    date: '2026.08.XX',
-    space: '東X XX-XX ab',
-    circle: 'サークル名',
+    date: '1日目 2026.08.15 (土)',
+    space: '西1 "へ" 07a',
+    circle: 'なるなるなるけ',
+    // 値札に出す金額。'¥500' / '500円' / '無料' のどれでも、数字だけ大きく組まれる
+    cost: '¥500'
 };
+
+// 値札の下に入れる飾り文字（意味は無いので好きな文字列でよい）
+export const PRICE_NOTE = 'MAKE THINGS BETTER';
 
 // メタ関係
 export const SITE_NAME = `${EVENT.circle}｜${EVENT.name} お品書き`;
@@ -30,9 +35,12 @@ export const SEPARATOR = ' | ';
 export const OGP_IMAGE = IMG_PATH + 'common/ogp.png';
 
 // スライダーの切り替えアニメーション
-// 'flip'  … カードを裏返すようにくるくる回転して切り替わる
-// 'cards' … カードの束をめくるように切り替わる（下に次のカードが重なって見える）
-// 'cube'  … 立方体が回転して切り替わる
+// 枠は固定で、その中（窓の部分）だけが切り替わる。窓は外にはみ出す分を切るので、
+// 窓の中で完結する 'flip' / 'fade' が相性が良い。
+// 'flip'  … イラストを裏返すようにくるくる回転して切り替わる
+// 'fade'  … ふわっと入れ替わる
+// 'cards' … 束をめくるように切り替わる（窓の外へ出る分は切れる）
+// 'cube'  … 立方体が回転して切り替わる（同上）
 export const SLIDER_EFFECT = 'flip';
 
 // 切り替わるときに、カードが手前に浮き上がってストンと落ちる動きを足すか
@@ -52,25 +60,43 @@ export const SHOW_TAPE = true;
 // テープと背景の斜めストライプ、両方で使う文字
 export const TAPE_TEXT = 'ZENLESS ZONE ZERO';
 
-// お品書きスライダーに表示する画像
+// 頒布物の情報
+// 枠（ケース）は全スライド共通の1つだけなので、本の情報もここに1つ持つ。
+// スライダーで切り替わるのは、この枠の中に入るイラスト（ITEMS）だけ。
+// - title / subtitle … 枠の下の帯に出る見出し（subtitle は英字で組まれる）
+// - tags … 帯の下に並ぶ小さな札（判型・ページ数・色数など。数は自由）
+// - url … 入れるとタグの並びの最後にリンク札（地球アイコン）が出る。空なら出ない
+// - isNew … 左上に NEW バッジを出すか
+// - code … 右のレールに縦書きで出る文字
+export const BOOK = {
+    title: 'コミックマーケット108',
+    subtitle: 'ZENLESS ART COLLECTION',
+    tags: ['B5', '24P', 'FULL COLOR'],
+    url: '',
+    isNew: true,
+    code: 'BOOK 01',
+};
+
+// 枠の中で切り替わるイラスト
 // - img は IMG_PATH からの相対パス
 // - width / height は「画像データの実サイズ」を入れる（規約どおり表示サイズの2倍で書き出す）
+// - 枠の大きさは ITEMS[0] の縦横比から決まるので、画像は全部同じ縦横比で用意する
 export const ITEMS = [
     {
         img: 'items/item_01.webp',
-        alt: '頒布物1のお品書き',
+        alt: '収録イラスト1',
         width: 1120,
         height: 1584,
     },
     {
         img: 'items/item_02.webp',
-        alt: '頒布物2のお品書き',
+        alt: '収録イラスト2',
         width: 1120,
         height: 1584,
     },
     {
         img: 'items/item_03.webp',
-        alt: '頒布物3のお品書き',
+        alt: '収録イラスト3',
         width: 1120,
         height: 1584,
     },

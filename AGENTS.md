@@ -45,7 +45,9 @@ src/
   components/
     BgAnimation.astro  画面全体に敷く背景アニメーション（奥の背景＋手前の霧の2層）
     BgStripe.astro     背景の斜めストライプ（帯ごとに文字が上下スクロール）
-    ItemSlider.astro   お品書きスライダー
+    ItemSlider.astro   お品書きスライダー（枠の寸法・矢印・ページ送り・演出）
+    ItemFrame.astro    スライダーの枠（ケース）。中身は <slot />
+    EventCard.astro    開催情報のパネルと値札プレート
     Tape.astro         ページ上下の KEEP OUT テープ（文字が流れる帯）
   scripts/           クライアント JS（ESM、default export 中心）
   styles/            SCSS
@@ -60,18 +62,22 @@ public/              そのまま配信される静的アセット（お品書�
 ### 1. プロジェクト固有の値は `src/consts.js` に集約
 
 公開ホスト・ベースディレクトリ（`BASE_DIR`）・画像パス・イベント情報（`EVENT`）・
-メタ情報・**スライダーに出す画像（`ITEMS`）** をここで一元管理する。
+メタ情報・**頒布物の情報（`BOOK`）**・**スライダーに出す画像（`ITEMS`）** をここで一元管理する。
 
-- 中身の差し替え（お品書き画像の追加・削除）は `ITEMS` の編集だけで済むようにしておくこと。
-  コンポーネント側に画像パスを直書きしない。
+- 中身の差し替え（イラストの追加・削除、判型やタグの変更）は `ITEMS` / `BOOK` の編集だけで
+  済むようにしておくこと。コンポーネント側に画像パスや本の情報を直書きしない。
+- **枠（ケース）は全スライド共通で固定**。頒布物は1冊で、スライダーで切り替わるのは
+  その中に入るイラストだけ、という構成。だから本の情報（タイトル・タグ・NEW バッジ）は
+  スライドごとではなく `BOOK` に1つだけ持つ。
 - `BASE_DIR` を変えるとサイト全体の公開ルートが変わる（サブディレクトリ公開時は `'/xxx/'`）。
-- `SLIDER_EFFECT` でスライダーの切り替え演出を変える（`'flip'` / `'cards'` / `'cube'`）。
-  3種類とも `ItemSlider.astro` が読み込んでおり、値を書き換えるだけで切り替わる。
+- `SLIDER_EFFECT` でスライダーの切り替え演出を変える（`'flip'` / `'fade'` / `'cards'` / `'cube'`）。
+  4種類とも `ItemSlider.astro` が読み込んでおり、値を書き換えるだけで切り替わる。
+  枠の窓は `overflow: hidden` なので、外へ大きくはみ出す `cards` / `cube` は端が切れる。
 - `SLIDER_LIFT` / `SLIDER_SPARKLE` / `SLIDER_HALO` で、「手前に浮き上がってストンと落ちる」動き、
   着地でキラキラが舞う演出、背後の後光の ON/OFF をそれぞれ切り替える。
   Swiper のエフェクトは進捗 0→1 の補間なので山なりの動きが作れない。そのため
-  **めくり（Swiper：中のスライド）と 浮き沈み（GSAP：外枠 `.item-slider_body`）を分担**させている。
-  外枠にしか触らないので Swiper の transform とはぶつからない。この分担は崩さないこと。
+  **めくり（Swiper：窓の中のイラスト）と 浮き沈み（GSAP：枠 `.js_item-slider_frame`）を分担**させている。
+  枠にしか触らないので Swiper の transform とはぶつからない。この分担は崩さないこと。
 
 ### 2. パスエイリアス（import 時は必ずこれを使う）
 
@@ -162,7 +168,9 @@ Lenis を使わずネイティブスクロールで全機能が動くので、Le
 - `ITEMS` の `width` / `height` には **画像データの実サイズ**（2倍側）を入れる。
 - **お品書き画像は全部同じ縦横比で用意する**。スライダーの 3D エフェクトはスライドを重ねて
   絶対配置するため枠の大きさが中身から決まらず、`ItemSlider.astro` が `ITEMS[0]` の縦横比を
-  `--slider-ratio` として CSS に渡して枠を確定させている（比率が違う画像は上下に余白が出る）。
+  `--slider-ratio` として CSS に渡して枠を確定させている（比率が違う画像は `object-fit: cover`
+  で切れる）。枠の寸法は「窓の幅（`--visual-w`）を先に決めて、高さを縦横比から掛け算で出す」
+  順で組んであるので、画面が狭くて幅が詰まっても窓の比率は崩れない。
 
 ---
 
@@ -237,8 +245,12 @@ font-family: g.font('base');                 // フォント
 主な関数 / mixin（`src/styles/global/_function.scss`, `_mixin.scss`）:
 
 - `g.color('key')` … 色を取得（多次元キーにも対応）
-- `g.font('base')` / `g.font('en')` / `g.font('display')` … フォント取得
-  （`display` は Dela Gothic One。1ウェイトのみなので `font-weight` では太らせない）
+- `g.font('base')` / `g.font('en')` / `g.font('en_cond')` / `g.font('display')` … フォント取得
+  （`display` は Dela Gothic One。1ウェイトのみなので `font-weight` では太らせない。
+  `en_cond` は Barlow Condensed。値札の数字や型番など、幅を詰めたい英数字に使う）
+- `g.metal_texture($opacity, $scale)` … 金属の質感（ざらつき・ヘアライン・擦れ傷）を重ねる層。
+  画像は使わず SVG のノイズで作る。重ねる用の擬似要素に当てて使う
+  （ex: `&::after { content: ''; @include g.metal_texture(); }`）
 - `g.get_vw($px, $viewport)` … px を vw に変換（流動サイズ用）
 - `g.mq('md')` … メディアクエリ（`@include g.mq('md') { ... }`）
 - `g.reduce_motion` … `prefers-reduced-motion: reduce` 用（`@include g.reduce_motion { ... }`）

@@ -2,20 +2,30 @@
 /********************************************************************
 * お品書きスライダー
 *
-* 画面中央で画像が切り替わるだけのシンプルなスライダー。
-* 表示する画像は src/consts.js の ITEMS、切り替えの演出は SLIDER_EFFECT で変える。
+* 頒布物は1冊なので、枠（ケース）は固定。その窓の中でイラストだけが切り替わる。
+* 枠の見た目は ItemFrame.astro、出す情報は consts.js の BOOK、
+* 切り替わるイラストは ITEMS、切り替えの演出は SLIDER_EFFECT で変える。
 *
-* 3D 系のエフェクト（flip / cards / cube）はスライドを重ねて絶対配置するため、
-* 枠の大きさが中身から決まらない。そのため 1 枚目の画像の縦横比を --slider-ratio として
-* 渡し、枠のサイズを CSS 側で確定させている。
-* （＝ ITEMS の画像は縦横比を揃えて用意すること）
+* 枠の大きさの決め方
+*   イラストを映す窓（--visual-w / --visual-h）を先に決めて、
+*   そこへ縁・右のレール・下のタイトル帯の分を足して枠全体の大きさを出す。
+*   幅を起点に高さを掛け算で出しているので、画面が狭くて幅が詰まっても縦横比は崩れない。
+*   （＝ ITEMS の画像は縦横比を揃えて用意すること。基準は ITEMS[0]）
+*
+* 浮き沈み（GSAP）は枠そのもの（.js_item-slider_frame）に効かせる。
+* Swiper が触るのは窓の中のスライドだけなので、transform がぶつからない。
 **********************************************************************/
-import { ITEMS, IMG_PATH, SLIDER_HALO } from '/src/consts';
+import { ITEMS, IMG_PATH, SLIDER_EFFECT, SLIDER_HALO } from '/src/consts';
+import ItemFrame from '@components/ItemFrame.astro';
 import 'swiper/css';
-import 'swiper/css/pagination';
+import 'swiper/css/effect-fade';
 import 'swiper/css/effect-flip';
 import 'swiper/css/effect-cards';
 import 'swiper/css/effect-cube';
+
+// 用意してあるエフェクト。consts に知らない値が入っていたら先頭に逃がす
+const EFFECTS = ['flip', 'fade', 'cards', 'cube'];
+const effect = EFFECTS.includes(SLIDER_EFFECT) ? SLIDER_EFFECT : EFFECTS[0];
 
 // 枠の縦横比（高さ ÷ 幅）。画像が無い場合は A4 相当で逃がす
 const first = ITEMS[0];
@@ -25,58 +35,64 @@ const ratio = first && first.width ? first.height / first.width : 1.414;
 const SPARKLE_COUNT = 32;
 ---
 
-<div class="item-slider" style={`--slider-ratio: ${ratio};`}>
+<div class="item-slider" data-effect={effect} style={`--slider-ratio: ${ratio};`}>
 	{SLIDER_HALO && (
-		<!-- 後光。カードの背後から光が差しているように見せる -->
+		<!-- 後光。枠の背後から光が差しているように見せる -->
 		<div class="item-slider_halo js_item-slider_halo" aria-hidden="true">
 			<span class="item-slider_halo_glow"></span>
 			<span class="item-slider_halo_rays"></span>
 		</div>
 	)}
 
-	<!-- 着地したときに舞うキラキラ。カードの背後に敷いて、はみ出した分だけが見える -->
+	<!-- 着地したときに舞うキラキラ。枠の背後に敷いて、はみ出した分だけが見える -->
 	<div class="item-slider_sparkle js_item-slider_sparkle" aria-hidden="true">
 		{Array.from({ length: SPARKLE_COUNT }).map(() => (
 			<span class="item-slider_sparkle_particle js_item-slider_particle"></span>
 		))}
 	</div>
 
-	<div class="item-slider_body swiper js_item-slider">
-		<ul class="item-slider_list swiper-wrapper">
-			{ITEMS.map((item, index) => (
-				<li class="item-slider_item swiper-slide">
-					<img
-						class="item-slider_img"
-						src={IMG_PATH + item.img}
-						alt={item.alt}
-						width={item.width}
-						height={item.height}
-						loading={index === 0 ? 'eager' : 'lazy'}
-						decoding="async"
-					/>
-				</li>
-			))}
-		</ul>
+	<!-- 固定の枠。中の窓だけが切り替わる -->
+	<div class="item-slider_frame js_item-slider_frame">
+		<ItemFrame>
+			<div class="item-slider_body swiper js_item-slider">
+				<ul class="item-slider_list swiper-wrapper">
+					{ITEMS.map((item, index) => (
+						<li class="item-slider_item swiper-slide">
+							<img
+								class="item-slider_img"
+								src={IMG_PATH + item.img}
+								alt={item.alt}
+								width={item.width}
+								height={item.height}
+								loading={index === 0 ? 'eager' : 'lazy'}
+								decoding="async"
+							/>
+						</li>
+					))}
+				</ul>
+			</div>
+		</ItemFrame>
 	</div>
 
-	<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のお品書き"></button>
-	<button class="item-slider_arrow item-slider_arrow--next js_item-slider_next" type="button" aria-label="次のお品書き"></button>
+	<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のイラストを見る"></button>
+	<button class="item-slider_arrow item-slider_arrow--next js_item-slider_next" type="button" aria-label="次のイラストを見る"></button>
+
 	<div class="item-slider_pagination js_item-slider_pagination"></div>
 </div>
 
 <script>
 import Swiper from 'swiper';
-import { Autoplay, EffectCards, EffectCube, EffectFlip, Keyboard, Navigation, Pagination } from 'swiper/modules';
+import { Autoplay, EffectCards, EffectCube, EffectFade, EffectFlip, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import { gsap } from 'gsap';
-import { SLIDER_EFFECT, SLIDER_HALO, SLIDER_LIFT, SLIDER_SPARKLE } from '/src/consts';
+import { SLIDER_HALO, SLIDER_LIFT, SLIDER_SPARKLE } from '/src/consts';
 
-// consts の 1 行で切り替えられるよう 3 種類とも読み込んでおく（未使用分も数 KB 乗る）
+// consts の 1 行で切り替えられるよう 4 種類とも読み込んでおく（未使用分も数 KB 乗る）
 const EFFECT_MODULES = {
 	flip: EffectFlip,
+	fade: EffectFade,
 	cards: EffectCards,
 	cube: EffectCube,
 };
-const effect = EFFECT_MODULES[SLIDER_EFFECT] ? SLIDER_EFFECT : 'flip';
 
 // アニメーションを控える設定なら自動再生しない
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -88,11 +104,11 @@ const SPEED = 700;
  * 「手前に浮き上がって、ストンと落ちる」演出の調整値
  *
  * Swiper のエフェクトは進捗 0→1 の補間なので、途中で大きくなってから戻る山なりの動きは作れない。
- * そこで めくり（Swiper：中のスライド）と 浮き沈み（GSAP：外枠）を分担させている。
- * 外枠だけを動かすので、Swiper がスライドに当てる transform とはぶつからない。
+ * そこで めくり（Swiper：窓の中のイラスト）と 浮き沈み（GSAP：枠そのもの）を分担させている。
+ * 枠だけを動かすので、Swiper がスライドに当てる transform とはぶつからない。
  */
 const LIFT = {
-	scale: 1.2,       // どれだけ手前に来るか（PC）
+	scale: 1.12,      // どれだけ手前に来るか（PC）
 	scale_sp: 1.05,   // 画面が狭いときは控えめに
 	y: -20,           // 浮き上がる距離（px）
 	up: 0.32,         // 浮き上がりにかける秒数
@@ -104,13 +120,13 @@ const LIFT = {
 /**
  * 着地の衝撃で舞うキラキラの調整値
  *
- * 粒はカードの背後の「広い範囲」から湧いて、カードの中心から外へ放射状に飛ぶ。
- * カードに隠れている間は見えないので、四辺のあちこちから吹き出したように見える。
- * 距離はカードの半径（半分の幅・高さ）に対する倍率で持つ。1 = ちょうどカードの縁。
+ * 粒は枠の背後の「広い範囲」から湧いて、枠の中心から外へ放射状に飛ぶ。
+ * 枠に隠れている間は見えないので、四辺のあちこちから吹き出したように見える。
+ * 距離は枠の半径（半分の幅・高さ）に対する倍率で持つ。1 = ちょうど枠の縁。
  */
 const SPARKLE = {
-	start: [0.4, 0.95],     // どのあたりから湧くか（0=カード中央 / 1=カードの縁）
-	end_x: [1.25, 2.4],     // 横方向にどこまで出るか（1=カードの縁）
+	start: [0.4, 0.95],     // どのあたりから湧くか（0=枠の中央 / 1=枠の縁）
+	end_x: [1.25, 2.4],     // 横方向にどこまで出るか（1=枠の縁）
 	end_y: [1.1, 1.5],      // 縦方向（画面が横長なので控えめに）
 	end_x_sp: [1.2, 1.9],   // SP は画面外まで飛ばさない
 	end_y_sp: [1.08, 1.35],
@@ -120,12 +136,17 @@ const SPARKLE = {
 	drift: 0.95,            // 漂って消えるまでの秒数
 };
 
-const sliderEl = document.querySelector('.js_item-slider');
+const rootEl = document.querySelector('.item-slider');
+const frameEl = document.querySelector('.js_item-slider_frame');
 const sparkleEl = document.querySelector('.js_item-slider_sparkle');
 const haloEl = document.querySelector('.js_item-slider_halo');
 const particles = Array.from(document.querySelectorAll('.js_item-slider_particle'));
 let liftTl = null;
 let burstTl = null;
+
+// どのエフェクトを使うかは、Astro 側が data-effect に入れてくれている
+const effectAttr = rootEl?.getAttribute('data-effect') ?? '';
+const effect = effectAttr in EFFECT_MODULES ? effectAttr : 'flip';
 
 // 着地に合わせて後光をふっと広げる（普段の明滅・回転は CSS 側が担当）
 const flashHalo = () => {
@@ -138,7 +159,7 @@ const flashHalo = () => {
 	);
 };
 
-// 着地の瞬間に、カードの背後からキラキラを撒く
+// 着地の瞬間に、枠の背後からキラキラを撒く
 const burst = () => {
 	if (!sparkleEl || !particles.length || reduceMotion) return;
 
@@ -150,15 +171,15 @@ const burst = () => {
 	const used = isMd ? particles : particles.slice(0, Math.ceil(particles.length / 2));
 	const endX = isMd ? SPARKLE.end_x : SPARKLE.end_x_sp;
 	const endY = isMd ? SPARKLE.end_y : SPARKLE.end_y_sp;
-	// カードの中心を原点にした半径
+	// 枠の中心を原点にした半径
 	const halfW = (sparkleEl.offsetWidth || 300) / 2;
 	const halfH = (sparkleEl.offsetHeight || 420) / 2;
 
 	burstTl = gsap.timeline();
 
 	used.forEach((particle) => {
-		// 角度を振って、カード中心から外へ放射状に飛ばす
-		// 終点は必ず倍率 1 超え（＝カードの外）なので、どの粒も必ず縁から顔を出す
+		// 角度を振って、枠の中心から外へ放射状に飛ばす
+		// 終点は必ず倍率 1 超え（＝枠の外）なので、どの粒も必ず縁から顔を出す
 		const angle = gsap.utils.random(0, Math.PI * 2);
 		const cos = Math.cos(angle);
 		const sin = Math.sin(angle);
@@ -202,7 +223,7 @@ const burst = () => {
 
 // 浮き上がり → 落下 → （着地でキラキラ）→ 潰れ → 弾んで戻る
 const liftAndDrop = () => {
-	if (!sliderEl || reduceMotion) return;
+	if (!frameEl || reduceMotion) return;
 
 	// 連打されたら前のモーションは捨てて、今の状態から作り直す
 	if (liftTl) liftTl.kill();
@@ -210,14 +231,14 @@ const liftAndDrop = () => {
 	const scale = window.matchMedia('(min-width: 768px)').matches ? LIFT.scale : LIFT.scale_sp;
 
 	liftTl = gsap.timeline()
-		.to(sliderEl, { scale, y: LIFT.y, duration: LIFT.up, ease: 'power2.out' })
-		.to(sliderEl, { scale: 1, y: 0, duration: LIFT.down, ease: 'power3.in' })
+		.to(frameEl, { scale, y: LIFT.y, duration: LIFT.up, ease: 'power2.out' })
+		.to(frameEl, { scale: 1, y: 0, duration: LIFT.down, ease: 'power3.in' })
 		.call(() => {
 			if (SLIDER_SPARKLE) burst();
 			if (SLIDER_HALO) flashHalo();
 		})
-		.to(sliderEl, { scaleX: 1.03, scaleY: 0.96, duration: LIFT.squash, ease: 'power2.out' })
-		.to(sliderEl, { scaleX: 1, scaleY: 1, duration: LIFT.settle, ease: 'elastic.out(1, 0.45)' });
+		.to(frameEl, { scaleX: 1.03, scaleY: 0.96, duration: LIFT.squash, ease: 'power2.out' })
+		.to(frameEl, { scaleX: 1, scaleY: 1, duration: LIFT.settle, ease: 'elastic.out(1, 0.45)' });
 };
 
 // 浮き沈みを切っている場合は、切り替わりと同時に光らせる
@@ -239,7 +260,18 @@ new Swiper('.js_item-slider', {
 	slidesPerView: 1,
 	grabCursor: true,
 	keyboard: { enabled: true },
-	// 使うエフェクトの設定だけが読まれるので、3種類まとめて置いておく
+	navigation: {
+		prevEl: '.js_item-slider_prev',
+		nextEl: '.js_item-slider_next',
+	},
+	pagination: {
+		el: '.js_item-slider_pagination',
+		clickable: true,
+	},
+	// 使うエフェクトの設定だけが読まれるので、まとめて置いておく
+	fadeEffect: {
+		crossFade: true,
+	},
 	flipEffect: {
 		slideShadows: true,
 		limitRotation: true,
@@ -250,10 +282,8 @@ new Swiper('.js_item-slider', {
 		perSlideRotate: 3,
 	},
 	cubeEffect: {
-		shadow: true,
+		shadow: false, // 窓の中なので、下に落ちる影は見えない
 		slideShadows: true,
-		shadowOffset: 24,
-		shadowScale: 0.92,
 	},
 	autoplay: reduceMotion
 		? false
@@ -262,14 +292,6 @@ new Swiper('.js_item-slider', {
 			disableOnInteraction: false,
 			pauseOnMouseEnter: true,
 		},
-	navigation: {
-		prevEl: '.js_item-slider_prev',
-		nextEl: '.js_item-slider_next',
-	},
-	pagination: {
-		el: '.js_item-slider_pagination',
-		clickable: true,
-	},
 	on: {
 		slideChangeTransitionStart: onSlideChange,
 	},
@@ -281,26 +303,56 @@ new Swiper('.js_item-slider', {
 	position: relative;
 	width: 100%;
 
-	// 枠のサイズ。高さから幅を出しつつ、幅が画面からはみ出さないよう min() で抑える
-	--slider-h: min(56dvh, 520px);
-	--slider-w: min(calc(var(--slider-h) / var(--slider-ratio)), 74vw);
+	// 枠まわりの寸法（ItemFrame がこれを読んで枠を作る）
+	--card-edge: 5px;      // 縁の太さ
+	--card-rail: 20px;     // 右のレール（BOOK 01 を置く帯）
+	--card-cut: 14px;      // 角の切り落とし
+	--card-cut-lg: 30px;   // 右下の大きい切り落とし
+	--card-meta-h: 78px;   // 下のタイトル帯の高さ（タイトル＋英字＋タグの3段ぶん）
+
+	// イラストを映す窓。幅を先に決めて、高さは縦横比から出す（＝画像が切れない）
+	--visual-w: min(58vw, calc(40dvh / var(--slider-ratio)), 420px);
+	--visual-h: calc(var(--visual-w) * var(--slider-ratio));
+
+	// 枠全体の大きさ＝窓＋枠の分
+	--slider-w: calc(var(--visual-w) + var(--card-rail) + var(--card-edge) * 2);
+	--slider-h: calc(var(--visual-h) + var(--card-meta-h) + var(--card-edge) * 2);
 
 	@include g.mq('md') {
-		--slider-h: min(64dvh, 820px);
-		--slider-w: min(calc(var(--slider-h) / var(--slider-ratio)), 44vw);
+		--card-edge: 6px;
+		--card-rail: 26px;
+		--card-cut: 18px;
+		--card-cut-lg: 40px;
+		--card-meta-h: 94px;
+
+		--visual-w: min(30vw, calc(52dvh / var(--slider-ratio)), 460px);
 	}
 
-	&_body {
+	// 固定の枠。GSAP の浮き沈みはこの要素に効かせる
+	&_frame {
 		position: relative;
-		z-index: 2; // キラキラ（1）より手前。粒がカードの背後から出てくるように見せる
+		z-index: 2; // キラキラ（1）より手前。粒が枠の背後から出てくるように見せる
 		width: var(--slider-w);
-		height: calc(var(--slider-w) * var(--slider-ratio));
+		height: var(--slider-h);
 		margin-inline: auto;
-		// overflow は指定しない
-		// （Swiper の .swiper-flip / .swiper-cards / .swiper-cube が visible にする必要があるため）
 	}
 
-	// 後光。カードとぴったり同じ大きさ・位置で、いちばん奥に敷く
+	// 窓の中のスライダー本体。窓いっぱいに広げる
+	// overflow は指定しない（Swiper の .swiper-flip / .swiper-cards / .swiper-cube が
+	// visible にする必要があるため。はみ出した分は枠の窓（_visual）が切る）
+	&_body {
+		width: 100%;
+		height: 100%;
+	}
+
+	&_img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	// 後光。枠とぴったり同じ大きさ・位置で、いちばん奥に敷く
 	// 中身（玉・光線）はここから外へはみ出させる
 	&_halo {
 		position: absolute;
@@ -309,7 +361,7 @@ new Swiper('.js_item-slider', {
 		z-index: 0;
 		translate: -50% 0;
 		width: var(--slider-w);
-		height: calc(var(--slider-w) * var(--slider-ratio));
+		height: var(--slider-h);
 		pointer-events: none;
 	}
 
@@ -350,7 +402,7 @@ new Swiper('.js_item-slider', {
 			rgba(255, 255, 255, 0.16) 0deg 3deg,
 			transparent 3deg 11deg
 		);
-		// 中心と外周をぼかして、カードの裏から差してくるように見せる
+		// 中心と外周をぼかして、枠の裏から差してくるように見せる
 		-webkit-mask-image: radial-gradient(closest-side, transparent 14%, #000 36%, transparent 76%);
 		mask-image: radial-gradient(closest-side, transparent 14%, #000 36%, transparent 76%);
 		animation: halo_spin 40s linear infinite;
@@ -360,7 +412,7 @@ new Swiper('.js_item-slider', {
 		}
 	}
 
-	// キラキラを撒く範囲。カードとぴったり同じ大きさ・位置で背後に敷く
+	// キラキラを撒く範囲。枠とぴったり同じ大きさ・位置で背後に敷く
 	&_sparkle {
 		position: absolute;
 		top: 0;
@@ -368,11 +420,11 @@ new Swiper('.js_item-slider', {
 		z-index: 1;
 		translate: -50% 0;
 		width: var(--slider-w);
-		height: calc(var(--slider-w) * var(--slider-ratio));
+		height: var(--slider-h);
 		pointer-events: none;
 	}
 
-	// 粒。カードの中心を原点にして、JS が transform で放射状に飛ばす
+	// 粒。枠の中心を原点にして、JS が transform で放射状に飛ばす
 	&_sparkle_particle {
 		position: absolute;
 		top: 50%;
@@ -403,99 +455,104 @@ new Swiper('.js_item-slider', {
 		}
 	}
 
-	&_item {
-		overflow: hidden;
-		border-radius: 6px;
-		background-color: g.color('bg_deep');
-		box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-	}
-
-	&_img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-	}
-
+	// 左右の矢印。イエローの板を枠の脇に留めたような形にする
 	&_arrow {
 		position: absolute;
 		top: 50%;
-		translate: 0 -50%;
 		z-index: map.get(g.$z_index, 'ui');
-		display: grid;
-		place-items: center;
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		border: 1px solid g.color('border');
-		background-color: rgba(255, 255, 255, 0.06);
-		backdrop-filter: blur(4px);
-		transition: background-color 0.3s ease, border-color 0.3s ease;
+		translate: 0 -50%;
+		width: 38px;
+		height: 34px;
+		background: linear-gradient(160deg, #fff3a8 0%, g.color('key') 42%, #b99400 100%);
+		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+		cursor: pointer;
+		transition: filter 0.2s ease, translate 0.2s ease;
 
 		@include g.mq('md') {
-			width: 56px;
-			height: 56px;
-		}
-
-		&::before {
-			content: '';
-			@include g.arrow('right', 10px, 2px, g.color('base'));
-			margin-left: -3px;
+			width: 54px;
+			height: 46px;
 		}
 
 		&:hover {
-			background-color: rgba(255, 255, 255, 0.16);
-			border-color: g.color('key');
+			filter: brightness(1.15);
 		}
 
-		&.swiper-button-disabled {
-			opacity: 0.3;
-			pointer-events: none;
+		// 中の「>」
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			margin: auto;
+			@include g.arrow('right', 11px, 4px, g.color('black'));
+
+			@include g.mq('md') {
+				@include g.arrow('right', 15px, 5px, g.color('black'));
+			}
+		}
+
+		// 板の傷（金属の質感）
+		&::after {
+			content: '';
+			@include g.metal_texture(0.4, 90px);
 		}
 
 		&--prev {
-			left: 12px;
+			left: 4px;
+			clip-path: polygon(0 50%, 22% 0, 100% 0, 100% 100%, 22% 100%);
 
 			@include g.mq('md') {
-				left: 40px;
+				left: calc(50% - var(--slider-w) / 2 - 76px);
 			}
 
 			&::before {
-				rotate: -45deg;
-				margin-left: 3px;
+				rotate: -45deg; // arrow mixin の 'right' を左向きに倒す
+				translate: 2px 0;
 			}
 		}
 
 		&--next {
-			right: 12px;
+			right: 4px;
+			clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
 
 			@include g.mq('md') {
-				right: 40px;
+				right: calc(50% - var(--slider-w) / 2 - 76px);
+			}
+
+			&::before {
+				translate: -2px 0;
 			}
 		}
 	}
 
+	// 下の細いページ送り
 	&_pagination {
-		position: relative;
+		position: absolute;
+		bottom: -26px;
+		left: 50%;
 		z-index: map.get(g.$z_index, 'ui');
-		margin-top: 32px;
+		translate: -50% 0;
 		display: flex;
+		align-items: center;
 		justify-content: center;
-		gap: 10px;
+		gap: 8px;
 
-		// Swiper が生成する要素なのでスコープの外に出す
+		@include g.mq('md') {
+			bottom: -32px;
+		}
+
+		// Swiper が後から差し込む要素なので :global で当てる
 		:global(.swiper-pagination-bullet) {
-			width: 8px;
-			height: 8px;
-			border-radius: 50%;
-			background-color: g.color('border');
-			opacity: 1;
-			transition: background-color 0.3s ease, width 0.3s ease;
+			display: block;
+			width: 26px;
+			height: 5px;
+			clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+			background-color: rgba(255, 255, 255, 0.28);
+			cursor: pointer;
+			transition: width 0.3s ease, background-color 0.3s ease;
 		}
 
 		:global(.swiper-pagination-bullet-active) {
-			width: 28px;
-			border-radius: 4px;
+			width: 42px;
 			background-color: g.color('key');
 		}
 	}

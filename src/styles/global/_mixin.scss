@@ -23,6 +23,29 @@
 }
 
 
+// 金属の質感（ざらつき・ヘアライン・擦れ傷）
+//-------------------------------------------
+// 面の上に重ねる「汚し」の層。画像を持たずに済ませるため、ざらつきは SVG のノイズで作る。
+// 使う側は重ねる用の擬似要素（または空要素）を1枚用意して、そこに当てる。
+// ex) &::after { content: ''; @include g.metal_texture(); }
+// 親には position: relative と、はみ出しを切るための clip-path / overflow が要る。
+@mixin metal_texture($opacity: 0.5, $scale: 160px) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: $opacity;
+    mix-blend-mode: overlay; // 下の色を残したまま明暗だけ乗せる
+    background-image:
+        // ざらつき
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+        // ヘアライン（細かい横の筋）
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+        // 斜めの擦れ傷
+        repeating-linear-gradient(112deg, transparent 0 26px, rgba(255, 255, 255, 0.08) 26px 27px, transparent 27px 63px);
+    background-size: $scale $scale, auto, auto;
+}
+
+
 // 矢印「>」
 //-------------------------------------------
 @mixin arrow($type: 'right', $size: null, $weight: 2px, $color: func.color('base'), $round: false, $skew: false) {

@@ -1,0 +1,338 @@
+---
+/********************************************************************
+* お品書きの枠（ケース）
+*
+* 頒布物は1冊なので、枠は全スライド共通で固定。中の窓（<slot />）だけが切り替わる。
+* 出す情報は consts.js の BOOK が持ち、ここは器だけを担当する。
+*
+* 枠の作り
+*   .item-frame        … 外殻（金属の板）。角を斜めに落とすので clip-path で切る
+*   .item-frame_face   … 内側の面。右だけ広く空けて、そこを BOOK 01 のレールにする
+*   .item-frame_visual … イラストが入る窓。ここに <slot /> が入る
+*   .item-frame_meta   … 下のタイトル帯。高さは --card-meta-h（ItemSlider が渡す）
+*
+* clip-path で切った要素には border が引けないため、
+* 「外殻＝縁の色 / 内側の面＝一回り小さい clip-path」の二枚重ねで縁を作っている。
+**********************************************************************/
+import { BOOK } from '/src/consts';
+---
+
+<div class="item-frame">
+	<div class="item-frame_face">
+		<div class="item-frame_visual">
+			<slot />
+			<span class="item-frame_sheen" aria-hidden="true"></span>
+		</div>
+
+		<div class="item-frame_meta">
+			{BOOK.title && <h2 class="item-frame_title">{BOOK.title}</h2>}
+			{BOOK.subtitle && <p class="item-frame_sub">{BOOK.subtitle}</p>}
+			<span class="item-frame_meta_mark" aria-hidden="true"></span>
+		</div>
+	</div>
+
+	{(BOOK.tags?.length || BOOK.url) && (
+		<ul class="item-frame_tags">
+			{BOOK.tags?.map((tag) => (
+				<li class="item-frame_tags_item">{tag}</li>
+			))}
+			{BOOK.url && (
+				<li class="item-frame_tags_item item-frame_tags_item--link">
+					<a class="item-frame_tags_link" href={BOOK.url} target="_blank" rel="noopener" aria-label={`${BOOK.title ?? 'この頒布物'}の詳細ページを開く`}>
+						<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+							<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+							<ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="2" />
+							<path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="2" />
+						</svg>
+					</a>
+				</li>
+			)}
+		</ul>
+	)}
+
+	{BOOK.isNew && <span class="item-frame_badge">NEW</span>}
+
+	<span class="item-frame_code" aria-hidden="true"></span>
+
+	{BOOK.code && (
+		<p class="item-frame_index" aria-hidden="true">
+			{BOOK.code}<span class="item-frame_index_mark">▲▼</span>
+		</p>
+	)}
+</div>
+
+<style lang="scss">
+.item-frame {
+	// 枠の寸法は ItemSlider から受け取る（イラストの縦横比から枠全体を逆算しているため、
+	// 縁・レール・帯の太さを知っているのは ItemSlider 側）。単体でも壊れないよう既定値を持たせる
+	--cut: var(--card-cut, 14px);       // 角の切り落とし量（内側の面はこれより小さく切って縁の太さを一定に見せる）
+	--cut_lg: var(--card-cut-lg, 30px); // 右下の大きい切り落とし
+	--rail: var(--card-rail, 20px);     // 右のレール（BOOK 01 を置く帯）の幅
+	--edge: var(--card-edge, 5px);      // 縁の太さ
+
+	position: relative;
+	width: 100%;
+	height: 100%;
+	clip-path: polygon(
+		var(--cut) 0,
+		100% 0,
+		100% calc(100% - var(--cut_lg)),
+		calc(100% - var(--cut_lg)) 100%,
+		0 100%,
+		0 var(--cut)
+	);
+	background:
+		linear-gradient(158deg, #4a4d55 0%, #23252a 26%, #15161a 62%, #0c0d10 100%);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+
+	// 金属の汚し（ざらつき・ヘアライン・擦れ傷）
+	&::after {
+		content: '';
+		@include g.metal_texture(0.55);
+	}
+
+	// 内側の面。右だけ広く空けて、そこをレールにする
+	&_face {
+		position: absolute;
+		top: var(--edge);
+		right: var(--rail);
+		bottom: var(--edge);
+		left: var(--edge);
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		clip-path: polygon(
+			calc(var(--cut) - var(--edge)) 0,
+			100% 0,
+			100% calc(100% - var(--cut_lg) + var(--edge)),
+			calc(100% - var(--cut_lg) + var(--edge)) 100%,
+			0 100%,
+			0 calc(var(--cut) - var(--edge))
+		);
+		background-color: g.color('panel_deep');
+	}
+
+	// イラストが入る窓。帯の分を除いた残り全部を使う
+	// はみ出す演出（めくり・束の重なり）はここで切られる
+	&_visual {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+		background-color: g.color('black');
+	}
+
+	// 斜めに走る光沢。ガラス越しに見えている感じを出す
+	&_sheen {
+		position: absolute;
+		inset: 0;
+		z-index: 2; // 中で切り替わるイラストより手前
+		pointer-events: none;
+		background: linear-gradient(
+			118deg,
+			transparent 38%,
+			rgba(255, 255, 255, 0.14) 46%,
+			rgba(255, 255, 255, 0.03) 52%,
+			transparent 60%
+		);
+	}
+
+	// 下のタイトル帯。右端を斜めに落として、板を差し込んだように見せる
+	&_meta {
+		position: relative;
+		height: var(--card-meta-h, 78px);
+		padding: 6px 10px 0;
+		clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.78) 100%);
+
+		@include g.mq('md') {
+			padding: 8px 14px 0;
+		}
+	}
+
+	&_title {
+		padding-right: 42px; // 右端の「≫」に文字がかからないよう空けておく
+		font-family: g.font('display');
+		font-weight: 400;
+		font-size: min(g.get_vw(17), 2rem);
+		line-height: 1.25;
+		letter-spacing: 0.01em;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: g.color('white');
+
+		@include g.mq('md') {
+			font-size: 2.4rem;
+		}
+	}
+
+	&_sub {
+		margin-top: 2px;
+		padding-right: 42px;
+		font-family: g.font('en_cond');
+		font-weight: 700;
+		font-size: min(g.get_vw(10), 1.2rem);
+		line-height: 1.2;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: g.color('key');
+
+		@include g.mq('md') {
+			font-size: 1.4rem;
+		}
+	}
+
+	// 帯の右端に置く「≫」。矢印 mixin だと線が細いので、ここだけ塗りの三角を2つ重ねた形にする
+	&_meta_mark {
+		position: absolute;
+		top: 11px;
+		right: 22px;
+		width: 16px;
+		height: 12px;
+		background-color: rgba(255, 255, 255, 0.55);
+		clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+
+		@include g.mq('md') {
+			top: 14px;
+			right: 26px;
+			width: 20px;
+			height: 15px;
+		}
+	}
+
+	// 判型・ページ数などの小さな札。帯の下に並べる
+	&_tags {
+		position: absolute;
+		right: calc(var(--rail) + 8px);
+		bottom: 8px;
+		left: calc(var(--edge) + 8px);
+		z-index: 2;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+
+		@include g.mq('md') {
+			bottom: 10px;
+			gap: 6px;
+		}
+	}
+
+	&_tags_item {
+		padding: 1px 8px;
+		border: 1px solid rgba(g.color('key'), 0.7);
+		clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+		background-color: rgba(0, 0, 0, 0.6);
+		font-family: g.font('en_cond');
+		font-weight: 700;
+		font-size: min(g.get_vw(9), 1.1rem);
+		line-height: 1.6;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+		color: g.color('key');
+
+		@include g.mq('md') {
+			padding: 2px 10px;
+			font-size: 1.3rem;
+		}
+
+		// リンク札だけは塗りにして押せることを示す
+		&--link {
+			padding: 0;
+			background-color: g.color('key');
+		}
+	}
+
+	&_tags_link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 100%;
+		color: g.color('black');
+
+		@include g.mq('md') {
+			width: 30px;
+		}
+	}
+
+	// 左上の NEW バッジ。少し傾けて貼り付けたように見せる
+	&_badge {
+		position: absolute;
+		top: 6px;
+		left: -4px;
+		z-index: 3;
+		rotate: -2deg;
+		padding: 2px 14px 2px 10px;
+		clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+		background-color: g.color('key');
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+		font-family: g.font('display');
+		font-weight: 400;
+		font-size: min(g.get_vw(13), 1.5rem);
+		font-style: italic;
+		line-height: 1.4;
+		letter-spacing: 0.02em;
+		color: g.color('black');
+
+		@include g.mq('md') {
+			top: 10px;
+			padding: 3px 20px 3px 14px;
+			font-size: 1.8rem;
+		}
+	}
+
+	// 飾りのバーコード。線の間隔を変えた2枚を重ねて不揃いに見せる
+	&_code {
+		position: absolute;
+		top: 46px;
+		left: calc(var(--edge) + 4px);
+		z-index: 3;
+		width: 12px;
+		height: 34px;
+		opacity: 0.55;
+		background-image:
+			repeating-linear-gradient(180deg, g.color('white') 0 1px, transparent 1px 3px),
+			repeating-linear-gradient(180deg, g.color('white') 0 2px, transparent 2px 7px);
+
+		@include g.mq('md') {
+			top: 60px;
+			width: 14px;
+			height: 44px;
+		}
+	}
+
+	// 右のレールに縦書きで置く番号
+	&_index {
+		position: absolute;
+		top: 24px;
+		right: 0;
+		z-index: 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--rail);
+		writing-mode: vertical-rl;
+		font-family: g.font('en_cond');
+		font-weight: 700;
+		font-size: min(g.get_vw(11), 1.3rem);
+		line-height: 1;
+		letter-spacing: 0.14em;
+		color: rgba(255, 255, 255, 0.75);
+
+		@include g.mq('md') {
+			top: 32px;
+			font-size: 1.5rem;
+		}
+	}
+
+	&_index_mark {
+		margin-top: 1em;
+		font-size: 0.7em;
+		letter-spacing: 0.3em;
+		color: rgba(255, 255, 255, 0.4);
+	}
+}
+</style>

@@ -3,6 +3,7 @@
 * 	TOP（このサイトの唯一のページ）
 **********************************************************************/
 import Layout from '@layouts/Layout.astro';
+import EventCard from '@components/EventCard.astro';
 import ItemSlider from '@components/ItemSlider.astro';
 ---
 
@@ -10,6 +11,7 @@ import ItemSlider from '@components/ItemSlider.astro';
 	<div class="top">
 		<div class="top_body js_top_body">
 			<ItemSlider />
+			<EventCard />
 		</div>
 	</div>
 </Layout>
@@ -34,6 +36,7 @@ if (body && !reduceMotion) {
 
 <style lang="scss">
 .top {
+	position: relative; // PC で右下に貼る EventCard の位置の基準
 	display: flex;
 	align-items: center;
 	justify-content: center;
