@@ -52,6 +52,12 @@ export const SLIDER_LIFT = true;
 //   めくり自体がカクつくため、$breakpoints の 'pc' で切っている
 export const SLIDER_HALO = true;
 
+// サムネ・スクショ撮影用モード
+// true にすると 矢印・ページ送りを出さず、自動スライドも止める（画面に UI が写り込まない）。
+// スライドの切り替えはキーボードの左右キー、またはドラッグ／スワイプで行う。
+// ※撮影が終わったら false に戻すこと
+export const CAPTURE_MODE = false;
+
 // ページの上下に KEEP OUT テープ風の帯を貼って、文字を流すか
 export const SHOW_TAPE = true;
 

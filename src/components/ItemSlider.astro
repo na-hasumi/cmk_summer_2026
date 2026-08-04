@@ -19,7 +19,7 @@
 * 浮き沈み（GSAP）は枠そのもの（.js_item-slider_frame）に効かせる。
 * Swiper が触るのは窓の中のスライドだけなので、transform がぶつからない。
 **********************************************************************/
-import { ITEMS, IMG_PATH, SLIDER_EFFECT, SLIDER_HALO } from '/src/consts';
+import { ITEMS, IMG_PATH, SLIDER_EFFECT, SLIDER_HALO, CAPTURE_MODE } from '/src/consts';
 import ItemFrame from '@components/ItemFrame.astro';
 import 'swiper/css';
 import 'swiper/css/effect-fade';
@@ -80,17 +80,22 @@ const ratio = first && first.width ? first.height / first.width : 1.414;
 	-->
 	<slot />
 
-	<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のイラストを見る"></button>
-	<button class="item-slider_arrow item-slider_arrow--next js_item-slider_next" type="button" aria-label="次のイラストを見る"></button>
+	{/* 撮影モードのときは、画面に写り込む UI（矢印・ページ送り）ごと出さない */}
+	{!CAPTURE_MODE && (
+		<Fragment>
+			<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のイラストを見る"></button>
+			<button class="item-slider_arrow item-slider_arrow--next js_item-slider_next" type="button" aria-label="次のイラストを見る"></button>
 
-	<div class="item-slider_pagination js_item-slider_pagination"></div>
+			<div class="item-slider_pagination js_item-slider_pagination"></div>
+		</Fragment>
+	)}
 </div>
 
 <script>
 import Swiper from 'swiper';
 import { Autoplay, EffectCards, EffectCube, EffectFade, EffectFlip, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import { gsap } from 'gsap';
-import { SLIDER_HALO, SLIDER_LIFT } from '/src/consts';
+import { SLIDER_HALO, SLIDER_LIFT, CAPTURE_MODE } from '/src/consts';
 
 // consts の 1 行で切り替えられるよう 4 種類とも読み込んでおく（未使用分も数 KB 乗る）
 const EFFECT_MODULES = {
@@ -207,14 +212,19 @@ new Swiper('.js_item-slider', {
 	slidesPerView: 1,
 	grabCursor: true,
 	keyboard: { enabled: true },
-	navigation: {
-		prevEl: '.js_item-slider_prev',
-		nextEl: '.js_item-slider_next',
-	},
-	pagination: {
-		el: '.js_item-slider_pagination',
-		clickable: true,
-	},
+	// 撮影モードでは矢印・ページ送りの DOM 自体が無いので、機能ごと切る
+	navigation: CAPTURE_MODE
+		? false
+		: {
+			prevEl: '.js_item-slider_prev',
+			nextEl: '.js_item-slider_next',
+		},
+	pagination: CAPTURE_MODE
+		? false
+		: {
+			el: '.js_item-slider_pagination',
+			clickable: true,
+		},
 	// 使うエフェクトの設定だけが読まれるので、まとめて置いておく
 	fadeEffect: {
 		crossFade: true,
@@ -232,7 +242,8 @@ new Swiper('.js_item-slider', {
 		shadow: false, // 窓の中なので、下に落ちる影は見えない
 		slideShadows,
 	},
-	autoplay: reduceMotion
+	// 撮影中に勝手にめくられないよう、撮影モードでは自動再生しない
+	autoplay: (CAPTURE_MODE || reduceMotion)
 		? false
 		: {
 			delay: 5000,
