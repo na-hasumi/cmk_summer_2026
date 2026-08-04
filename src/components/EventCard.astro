@@ -9,7 +9,9 @@
 *   .event-card_price … イエローの値札プレート。パネルの右下に食い込ませて貼る
 *   .event-card_note  … 値札の下に敷く飾り（バーコード・型番・×）
 *
-* PC では画面の右下に、SP では横幅が足りないのでスライダーの下に置く。
+* 横に並べられる画面（PC・横向きのタブレット）ではスライダーの枠の右下に添える。
+* そのため index.astro では ItemSlider の中（slot）に入れて、枠の寸法を借りている。
+* SP と縦向きのタブレットは横幅が足りないので、スライダーの下に積む。
 **********************************************************************/
 import { EVENT, PRICE_NOTE } from '/src/consts';
 
@@ -64,11 +66,18 @@ const costUnit = costMatch ? costMatch[3] : '';
 	// スライダーの下に置くので、上に間隔を取る
 	margin: 34px auto 0;
 
-	// PC は画面の右下に貼り付ける（.top が位置の基準）
-	@include g.mq('md') {
+	// 横に並べられる画面は枠の右下へ添えて、スライダーに縦を明け渡す
+	// （.item-slider の slot に入っているので、その --slider-w / --slider-h が使える）
+	// 枠の右端に少しだけ重ねて、残りを脇へはみ出させる。--overlap を増やすほど枠に食い込む
+	// 縦向きのタブレットはここに入らないので、SP と同じくスライダーの下へ積まれる
+	@include g.mq('side') {
+		--overlap: 40px;
+
 		position: absolute;
-		right: 3vw;
-		bottom: 96px;
+		// 枠の下端に自分の下端を合わせる（translate の % は自分の高さ基準）
+		top: var(--slider-h);
+		left: calc(50% + var(--slider-w) / 2 - var(--overlap));
+		translate: 0 -100%;
 		margin: 0;
 	}
 

@@ -25,4 +25,33 @@ npm run preview # ビルド成果物のプレビュー
 - `public/images/common/ogp.png` … OGP 画像（1200×630 / 現状はダミー）
 - `public/favicon.svg` / `public/apple-touch-icon.png` … アイコン（現状はダミー）
 
+## 公開する（Vercel）
+
+Git 連携はしていない。**ローカルから CLI で直接アップロードする**運用なので、
+push しても自動デプロイはされない。公開したいときに下のコマンドを叩く。
+
+Volta が `npm i -g vercel` の shim 作成に失敗するため、グローバルインストールはせず
+`npx` 経由で使う。
+
+```bash
+npx vercel login   # 初回のみ。Continue with Email を選ぶ
+npx vercel         # プレビューデプロイ（URL が発行されるだけで本番には反映されない）
+npx vercel --prod  # 本番デプロイ（これが公開）
+```
+
+初回は対話でプロジェクト設定を聞かれる。`Link to existing project?` は `n`、
+ディレクトリは `./`、`Want to modify these settings?` は `n`（Astro が自動判定され、
+Build `npm run build` / Output `dist` になる）。
+
+ソースを上げずにビルド済みの成果物だけ送りたい場合：
+
+```bash
+npx vercel build --prod
+npx vercel deploy --prebuilt --prod
+```
+
+**公開URLが決まったら `src/consts.js` の `BASE_HOST` をそのURLに書き換えて、もう一度
+`npx vercel --prod` を実行する**こと。canonical と OGP の絶対URLがこの値から組まれるため、
+`https://example.com` のままだと OGP が表示されない。`BASE_DIR` はドメイン直下公開なので `'/'` のまま。
+
 規約・構成は `AGENTS.md` を参照。

@@ -55,9 +55,11 @@ const REPEAT = 4;
 		overflow: hidden;
 		background-color: rgba(255, 255, 255, 0.012);
 
-		// SP は帯が細くなりすぎるので本数を減らす
+		// SP は帯が細くなりすぎるので本数を減らす。
+		// 本数がそのまま縁取り文字（-webkit-text-stroke）の量になり、
+		// 輪郭の描き直しは実機で効いてくるので、ここは負荷の調整弁でもある
 		@include g.mq('sm') {
-			&:nth-child(n + 7) {
+			&:nth-child(n + 5) {
 				display: none;
 			}
 		}

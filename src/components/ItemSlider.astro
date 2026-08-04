@@ -12,6 +12,10 @@
 *   幅を起点に高さを掛け算で出しているので、画面が狭くて幅が詰まっても縦横比は崩れない。
 *   （＝ ITEMS の画像は縦横比を揃えて用意すること。基準は ITEMS[0]）
 *
+*   主役はスマホ・タブレットなので、窓は「画面の高さから枠の外に要る分（--slider-reserve）を
+*   引いた残り」いっぱいまで広げる。縦向きはイベントカードが下に積まれるぶん引く量が多く、
+*   横に並べられる画面（mq('side')）ではカードが脇へ逃げるので引く量が少なくて済む。
+*
 * 浮き沈み（GSAP）は枠そのもの（.js_item-slider_frame）に効かせる。
 * Swiper が触るのは窓の中のスライドだけなので、transform がぶつからない。
 **********************************************************************/
@@ -30,9 +34,6 @@ const effect = EFFECTS.includes(SLIDER_EFFECT) ? SLIDER_EFFECT : EFFECTS[0];
 // 枠の縦横比（高さ ÷ 幅）。画像が無い場合は A4 相当で逃がす
 const first = ITEMS[0];
 const ratio = first && first.width ? first.height / first.width : 1.414;
-
-// キラキラの粒の数（使い回すので最初に置いておくだけ。実際に飛ぶ数は画面幅で変わる）
-const SPARKLE_COUNT = 32;
 ---
 
 <div class="item-slider" data-effect={effect} style={`--slider-ratio: ${ratio};`}>
@@ -44,19 +45,17 @@ const SPARKLE_COUNT = 32;
 		</div>
 	)}
 
-	<!-- 着地したときに舞うキラキラ。枠の背後に敷いて、はみ出した分だけが見える -->
-	<div class="item-slider_sparkle js_item-slider_sparkle" aria-hidden="true">
-		{Array.from({ length: SPARKLE_COUNT }).map(() => (
-			<span class="item-slider_sparkle_particle js_item-slider_particle"></span>
-		))}
-	</div>
-
 	<!-- 固定の枠。中の窓だけが切り替わる -->
 	<div class="item-slider_frame js_item-slider_frame">
 		<ItemFrame>
 			<div class="item-slider_body swiper js_item-slider">
 				<ul class="item-slider_list swiper-wrapper">
-					{ITEMS.map((item, index) => (
+					{/*
+						3D 系のエフェクトはスライドを同じ場所に重ねて置くので、
+						どのスライドも最初から画面内に居る＝lazy は効かない（結局すぐ読まれる）。
+						めくった瞬間に「まだ来ていない」状態を作らないよう eager で揃える。
+					*/}
+					{ITEMS.map((item) => (
 						<li class="item-slider_item swiper-slide">
 							<img
 								class="item-slider_img"
@@ -64,7 +63,7 @@ const SPARKLE_COUNT = 32;
 								alt={item.alt}
 								width={item.width}
 								height={item.height}
-								loading={index === 0 ? 'eager' : 'lazy'}
+								loading="eager"
 								decoding="async"
 							/>
 						</li>
@@ -73,6 +72,13 @@ const SPARKLE_COUNT = 32;
 			</div>
 		</ItemFrame>
 	</div>
+
+	<!--
+		枠に添えるもの（イベントカードなど）。
+		枠の寸法（--slider-w / --slider-h）を知っているのはこのブロックだけなので、
+		枠を基準に置きたい要素はここへ入れてもらう。縦積みのときは枠の下へそのまま流れる。
+	-->
+	<slot />
 
 	<button class="item-slider_arrow item-slider_arrow--prev js_item-slider_prev" type="button" aria-label="前のイラストを見る"></button>
 	<button class="item-slider_arrow item-slider_arrow--next js_item-slider_next" type="button" aria-label="次のイラストを見る"></button>
@@ -84,7 +90,7 @@ const SPARKLE_COUNT = 32;
 import Swiper from 'swiper';
 import { Autoplay, EffectCards, EffectCube, EffectFade, EffectFlip, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import { gsap } from 'gsap';
-import { SLIDER_HALO, SLIDER_LIFT, SLIDER_SPARKLE } from '/src/consts';
+import { SLIDER_HALO, SLIDER_LIFT } from '/src/consts';
 
 // consts の 1 行で切り替えられるよう 4 種類とも読み込んでおく（未使用分も数 KB 乗る）
 const EFFECT_MODULES = {
@@ -117,32 +123,19 @@ const LIFT = {
 	settle: 0.4,      // 潰れが戻る（弾む）秒数
 };
 
-/**
- * 着地の衝撃で舞うキラキラの調整値
- *
- * 粒は枠の背後の「広い範囲」から湧いて、枠の中心から外へ放射状に飛ぶ。
- * 枠に隠れている間は見えないので、四辺のあちこちから吹き出したように見える。
- * 距離は枠の半径（半分の幅・高さ）に対する倍率で持つ。1 = ちょうど枠の縁。
- */
-const SPARKLE = {
-	start: [0.4, 0.95],     // どのあたりから湧くか（0=枠の中央 / 1=枠の縁）
-	end_x: [1.25, 2.4],     // 横方向にどこまで出るか（1=枠の縁）
-	end_y: [1.1, 1.5],      // 縦方向（画面が横長なので控えめに）
-	end_x_sp: [1.2, 1.9],   // SP は画面外まで飛ばさない
-	end_y_sp: [1.08, 1.35],
-	scale: [0.6, 1.4],      // 粒の大きさのばらつき
-	fall: [40, 90],         // 舞い上がったあとに落ちる距離
-	fly: 0.5,               // 飛び出しにかける秒数
-	drift: 0.95,            // 漂って消えるまでの秒数
-};
+// 画面の広さで負荷の掛け方を変える（スライドの影・浮き上がる量）。
+// 端末の回転で変わるので、値を持たず呼ばれるたびに見る
+const isMd = () => window.matchMedia('(min-width: 768px)').matches;
+
+// 重い演出（後光）を出してよい環境か。
+// スマホ・タブレットでは、これを出すとめくり自体がカクつくので出さない。
+// styles/global/_config.scss の $breakpoints の 'pc' と同じ条件にすること
+const isPc = () => window.matchMedia('(min-width: 992px) and (hover: hover) and (pointer: fine)').matches;
 
 const rootEl = document.querySelector('.item-slider');
 const frameEl = document.querySelector('.js_item-slider_frame');
-const sparkleEl = document.querySelector('.js_item-slider_sparkle');
 const haloEl = document.querySelector('.js_item-slider_halo');
-const particles = Array.from(document.querySelectorAll('.js_item-slider_particle'));
 let liftTl = null;
-let burstTl = null;
 
 // どのエフェクトを使うかは、Astro 側が data-effect に入れてくれている
 const effectAttr = rootEl?.getAttribute('data-effect') ?? '';
@@ -150,7 +143,7 @@ const effect = effectAttr in EFFECT_MODULES ? effectAttr : 'flip';
 
 // 着地に合わせて後光をふっと広げる（普段の明滅・回転は CSS 側が担当）
 const flashHalo = () => {
-	if (!haloEl || reduceMotion) return;
+	if (!haloEl || reduceMotion || !isPc()) return;
 
 	gsap.fromTo(
 		haloEl,
@@ -159,82 +152,33 @@ const flashHalo = () => {
 	);
 };
 
-// 着地の瞬間に、枠の背後からキラキラを撒く
-const burst = () => {
-	if (!sparkleEl || !particles.length || reduceMotion) return;
-
-	if (burstTl) burstTl.kill();
-	gsap.set(particles, { opacity: 0 });
-
-	const isMd = window.matchMedia('(min-width: 768px)').matches;
-	// SP は粒を半分に減らして負荷を抑える
-	const used = isMd ? particles : particles.slice(0, Math.ceil(particles.length / 2));
-	const endX = isMd ? SPARKLE.end_x : SPARKLE.end_x_sp;
-	const endY = isMd ? SPARKLE.end_y : SPARKLE.end_y_sp;
-	// 枠の中心を原点にした半径
-	const halfW = (sparkleEl.offsetWidth || 300) / 2;
-	const halfH = (sparkleEl.offsetHeight || 420) / 2;
-
-	burstTl = gsap.timeline();
-
-	used.forEach((particle) => {
-		// 角度を振って、枠の中心から外へ放射状に飛ばす
-		// 終点は必ず倍率 1 超え（＝枠の外）なので、どの粒も必ず縁から顔を出す
-		const angle = gsap.utils.random(0, Math.PI * 2);
-		const cos = Math.cos(angle);
-		const sin = Math.sin(angle);
-		const from = gsap.utils.random(SPARKLE.start[0], SPARKLE.start[1]);
-
-		const startX = cos * halfW * from;
-		const startY = sin * halfH * from;
-		const flyX = cos * halfW * gsap.utils.random(endX[0], endX[1]);
-		const flyY = sin * halfH * gsap.utils.random(endY[0], endY[1]);
-		const scale = gsap.utils.random(SPARKLE.scale[0], SPARKLE.scale[1]);
-		const delay = gsap.utils.random(0, 0.12); // 粒ごとにずらして「ぶわっ」と散らす
-
-		burstTl
-			.set(particle, {
-				xPercent: -50,
-				yPercent: -50,
-				x: startX,
-				y: startY,
-				scale: 0,
-				opacity: 1,
-				rotation: gsap.utils.random(-90, 90),
-			}, delay)
-			.to(particle, {
-				x: flyX,
-				y: flyY,
-				scale,
-				duration: SPARKLE.fly,
-				ease: 'power3.out',
-			}, delay)
-			.to(particle, {
-				x: flyX + cos * gsap.utils.random(10, 40),
-				y: flyY + gsap.utils.random(SPARKLE.fall[0], SPARKLE.fall[1]), // 最後は重力っぽく下へ
-				scale: scale * 0.2,
-				opacity: 0,
-				rotation: '+=120',
-				duration: SPARKLE.drift,
-				ease: 'power1.in',
-			}, delay + SPARKLE.fly * 0.7);
+/**
+ * 画像のデコードを先に済ませておく
+ *
+ * Android Chrome はメモリが逼迫すると、使っていないデコード済み画像を捨てる。
+ * 捨てられたままめくられると decoding="async" のぶん画像なしで先に描画され、
+ * 「一瞬消える」ちらつきになる。切り替えのたびに温め直して、これを防ぐ。
+ * 既にデコード済みなら decode() はすぐ解決するので呼び続けても軽い。
+ */
+const warmImages = () => {
+	document.querySelectorAll('.js_item-slider .item-slider_img').forEach((img) => {
+		img.decode?.().catch(() => {}); // 読み込み前に呼ぶと reject するが、その場合は放っておいてよい
 	});
 };
 
-// 浮き上がり → 落下 → （着地でキラキラ）→ 潰れ → 弾んで戻る
+// 浮き上がり → 落下 → （着地で後光）→ 潰れ → 弾んで戻る
 const liftAndDrop = () => {
 	if (!frameEl || reduceMotion) return;
 
 	// 連打されたら前のモーションは捨てて、今の状態から作り直す
 	if (liftTl) liftTl.kill();
 
-	const scale = window.matchMedia('(min-width: 768px)').matches ? LIFT.scale : LIFT.scale_sp;
+	const scale = isMd() ? LIFT.scale : LIFT.scale_sp;
 
 	liftTl = gsap.timeline()
 		.to(frameEl, { scale, y: LIFT.y, duration: LIFT.up, ease: 'power2.out' })
 		.to(frameEl, { scale: 1, y: 0, duration: LIFT.down, ease: 'power3.in' })
 		.call(() => {
-			if (SLIDER_SPARKLE) burst();
 			if (SLIDER_HALO) flashHalo();
 		})
 		.to(frameEl, { scaleX: 1.03, scaleY: 0.96, duration: LIFT.squash, ease: 'power2.out' })
@@ -244,13 +188,16 @@ const liftAndDrop = () => {
 // 浮き沈みを切っている場合は、切り替わりと同時に光らせる
 const onSlideChange = () => {
 	if (SLIDER_LIFT) {
-		liftAndDrop(); // 着地のタイミングで burst / flashHalo を呼ぶ
+		liftAndDrop(); // 着地のタイミングで flashHalo を呼ぶ
 		return;
 	}
 
-	if (SLIDER_SPARKLE) burst();
 	if (SLIDER_HALO) flashHalo();
 };
+
+// スライドの影は Swiper が差し込む板で、3D 変形しているスライドに重ねて透明度を動かす。
+// 描画が一段増えるわりに SP は窓が小さくてほとんど見えないので、そこだけ落とす
+const slideShadows = isMd();
 
 new Swiper('.js_item-slider', {
 	modules: [Autoplay, Keyboard, Navigation, Pagination, EFFECT_MODULES[effect]],
@@ -273,17 +220,17 @@ new Swiper('.js_item-slider', {
 		crossFade: true,
 	},
 	flipEffect: {
-		slideShadows: true,
+		slideShadows,
 		limitRotation: true,
 	},
 	cardsEffect: {
-		slideShadows: true,
+		slideShadows,
 		perSlideOffset: 10,
 		perSlideRotate: 3,
 	},
 	cubeEffect: {
 		shadow: false, // 窓の中なので、下に落ちる影は見えない
-		slideShadows: true,
+		slideShadows,
 	},
 	autoplay: reduceMotion
 		? false
@@ -293,7 +240,10 @@ new Swiper('.js_item-slider', {
 			pauseOnMouseEnter: true,
 		},
 	on: {
+		afterInit: warmImages,
 		slideChangeTransitionStart: onSlideChange,
+		// めくり終わりに温め直す。次にめくられるまでに捨てられていても間に合う
+		slideChangeTransitionEnd: warmImages,
 	},
 });
 </script>
@@ -310,14 +260,27 @@ new Swiper('.js_item-slider', {
 	--card-cut-lg: 30px;   // 右下の大きい切り落とし
 	--card-meta-h: 78px;   // 下のタイトル帯の高さ（タイトル＋英字＋タグの3段ぶん）
 
+	// 枠の外で縦に取られる高さ（テープぶんの余白・ページ送り・下に積まれるイベントカード）。
+	// 画面の高さからこれを引いた残りが、枠に使える高さになる
+	--slider-reserve: 320px;
+	// 横幅の頭打ち（画面比 / 実寸）。狭い画面ほど画面比が、広い画面ほど実寸が効く
+	--visual-w-vw: 92vw;
+	--visual-w-max: 520px;
+
+	// 窓の高さの上限＝画面の高さから、枠の外と枠自身（縁・下の帯）の分を引いた残り
+	--visual-h-max: calc(100dvh - var(--slider-reserve) - var(--card-meta-h) - var(--card-edge) * 2);
+
 	// イラストを映す窓。幅を先に決めて、高さは縦横比から出す（＝画像が切れない）
-	--visual-w: min(58vw, calc(40dvh / var(--slider-ratio)), 420px);
+	// 矢印は枠に重ねてよい前提なので、横は画面いっぱいまで使う。
+	// 画面が極端に低いとき（横向きのスマホなど）に潰れないよう、下限だけ clamp で持たせる
+	--visual-w: clamp(160px, min(var(--visual-w-vw), calc(var(--visual-h-max) / var(--slider-ratio))), var(--visual-w-max));
 	--visual-h: calc(var(--visual-w) * var(--slider-ratio));
 
 	// 枠全体の大きさ＝窓＋枠の分
 	--slider-w: calc(var(--visual-w) + var(--card-rail) + var(--card-edge) * 2);
 	--slider-h: calc(var(--visual-h) + var(--card-meta-h) + var(--card-edge) * 2);
 
+	// タブレット（縦向き）。イベントカードは下に積まれたままなので、その分は引いておく
 	@include g.mq('md') {
 		--card-edge: 6px;
 		--card-rail: 26px;
@@ -325,16 +288,30 @@ new Swiper('.js_item-slider', {
 		--card-cut-lg: 40px;
 		--card-meta-h: 94px;
 
-		--visual-w: min(30vw, calc(52dvh / var(--slider-ratio)), 460px);
+		--slider-reserve: 380px;
+		--visual-w-max: 720px;
+	}
+
+	// 横に並べられる画面（PC・横向きのタブレット）。
+	// イベントカードが脇へ逃げるぶん縦は目一杯使えるが、
+	// 代わりにそのカードとぶつからないよう横幅で頭を打たせる
+	@include g.mq('side') {
+		--slider-reserve: 180px;
+		--visual-w-vw: 32vw;
+		--visual-w-max: 460px;
 	}
 
 	// 固定の枠。GSAP の浮き沈みはこの要素に効かせる
 	&_frame {
 		position: relative;
-		z-index: 2; // キラキラ（1）より手前。粒が枠の背後から出てくるように見せる
+		z-index: 1; // 後光（0）より手前。後光が枠の背後から差してくるように見せる
 		width: var(--slider-w);
 		height: var(--slider-h);
 		margin-inline: auto;
+		// 中身が clip-path・影・質感の層で込み入っているので、scale のたびに描き直すと
+		// 実機で処理落ちする。あらかじめレイヤーに焼いておくよう促して、
+		// 浮き沈みの間はそのテクスチャの拡縮で済ませる
+		will-change: transform;
 	}
 
 	// 窓の中のスライダー本体。窓いっぱいに広げる
@@ -354,7 +331,11 @@ new Swiper('.js_item-slider', {
 
 	// 後光。枠とぴったり同じ大きさ・位置で、いちばん奥に敷く
 	// 中身（玉・光線）はここから外へはみ出させる
+	//
+	// 円錐グラデ＋マスクの描き直しが重く、スマホ・タブレットではめくり自体を
+	// カクつかせるので PC でだけ出す（JS 側は isPc が同じ条件で見ている）
 	&_halo {
+		display: none;
 		position: absolute;
 		top: 0;
 		left: 50%;
@@ -363,6 +344,13 @@ new Swiper('.js_item-slider', {
 		width: var(--slider-w);
 		height: var(--slider-h);
 		pointer-events: none;
+		// 着地のたびに flashHalo が scale / opacity を動かす。
+		// 中身が円錐グラデ＋マスクで描き直しが高いため、レイヤーに焼いてから動かす
+		will-change: transform, opacity;
+
+		@include g.mq('pc') {
+			display: block;
+		}
 	}
 
 	// ぼんやりした光の玉
@@ -406,59 +394,21 @@ new Swiper('.js_item-slider', {
 		-webkit-mask-image: radial-gradient(closest-side, transparent 14%, #000 36%, transparent 76%);
 		mask-image: radial-gradient(closest-side, transparent 14%, #000 36%, transparent 76%);
 		animation: halo_spin 40s linear infinite;
+		// 回すたびに円錐グラデを描き直さないよう、1枚に焼いてから回転させる
+		will-change: rotate;
 
 		@include g.reduce_motion {
 			animation: none;
 		}
 	}
 
-	// キラキラを撒く範囲。枠とぴったり同じ大きさ・位置で背後に敷く
-	&_sparkle {
-		position: absolute;
-		top: 0;
-		left: 50%;
-		z-index: 1;
-		translate: -50% 0;
-		width: var(--slider-w);
-		height: var(--slider-h);
-		pointer-events: none;
-	}
-
-	// 粒。枠の中心を原点にして、JS が transform で放射状に飛ばす
-	&_sparkle_particle {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		width: 22px;
-		height: 22px;
-		opacity: 0;
-		color: g.color('white');
-		background-color: currentColor;
-		// 四方に尖った「キラッ」の形
-		clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
-
-		@include g.mq('md') {
-			// 光らせる。粒が多いので SP では効かせない
-			filter: drop-shadow(0 0 10px currentColor);
-		}
-
-		&:nth-child(3n) {
-			width: 16px;
-			height: 16px;
-			color: g.color('key');
-		}
-
-		&:nth-child(3n + 1) {
-			width: 32px;
-			height: 32px;
-			color: g.color('sub');
-		}
-	}
-
 	// 左右の矢印。イエローの板を枠の脇に留めたような形にする
+	// 枠を少しでも大きく見せたいので、脇に置けるだけの余白が無ければ枠に重ねる
+	// （画面端から 4px は必ず確保するので、画面外へ逃げることはない）
+	// 縦位置は、ページ送りと同じ理由で枠の高さ（--slider-h）から出す
 	&_arrow {
 		position: absolute;
-		top: 50%;
+		top: calc(var(--slider-h) / 2);
 		z-index: map.get(g.$z_index, 'ui');
 		translate: 0 -50%;
 		width: 38px;
@@ -501,7 +451,7 @@ new Swiper('.js_item-slider', {
 			clip-path: polygon(0 50%, 22% 0, 100% 0, 100% 100%, 22% 100%);
 
 			@include g.mq('md') {
-				left: calc(50% - var(--slider-w) / 2 - 76px);
+				left: max(4px, calc(50% - var(--slider-w) / 2 - 76px));
 			}
 
 			&::before {
@@ -515,7 +465,7 @@ new Swiper('.js_item-slider', {
 			clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
 
 			@include g.mq('md') {
-				right: calc(50% - var(--slider-w) / 2 - 76px);
+				right: max(4px, calc(50% - var(--slider-w) / 2 - 76px));
 			}
 
 			&::before {
@@ -525,9 +475,11 @@ new Swiper('.js_item-slider', {
 	}
 
 	// 下の細いページ送り
+	// slot に入れたものが縦積みされるとこのブロックの高さが伸びるので、
+	// 下端ではなく「枠の高さ（--slider-h）＋隙間」で位置を出す
 	&_pagination {
 		position: absolute;
-		bottom: -26px;
+		top: calc(var(--slider-h) + 15px);
 		left: 50%;
 		z-index: map.get(g.$z_index, 'ui');
 		translate: -50% 0;
@@ -535,10 +487,6 @@ new Swiper('.js_item-slider', {
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-
-		@include g.mq('md') {
-			bottom: -32px;
-		}
 
 		// Swiper が後から差し込む要素なので :global で当てる
 		:global(.swiper-pagination-bullet) {

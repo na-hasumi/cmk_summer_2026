@@ -39,7 +39,7 @@ const SIDES = ['top', 'bottom'];
 		position: absolute;
 		left: 0;
 		width: 100%;
-		height: 38px;
+		height: 28px;
 		display: flex;
 		align-items: center;
 		overflow: hidden;
@@ -49,7 +49,7 @@ const SIDES = ['top', 'bottom'];
 		box-shadow: 0 0 16px rgba(0, 0, 0, 0.5);
 
 		@include g.mq('md') {
-			height: 52px;
+			height: 38px;
 		}
 
 		&--top {
@@ -73,6 +73,8 @@ const SIDES = ['top', 'bottom'];
 		// 流れる速さは「帯の全長 ÷ この秒数」で決まるので、
 		// 文字サイズや TAPE_REPEAT を変えると体感速度も変わる（小さくすると速くなる）
 		animation: tape_scroll 160s linear infinite;
+		// 帯は薄いのでレイヤーにしても軽い。1枚に焼けば文字の描き直しが無くなる
+		will-change: translate;
 
 		@include g.reduce_motion {
 			animation: none;
@@ -82,7 +84,7 @@ const SIDES = ['top', 'bottom'];
 	&_text {
 		// Dela Gothic One（1ウェイトのみ。太さは font-weight ではなく書体で出す）
 		font-family: g.font('display');
-		font-size: 2rem;
+		font-size: 1.5rem;
 		font-weight: 400;
 		line-height: 1;
 		letter-spacing: 0.01em; // 書体自体が太いので字間は詰める
@@ -90,7 +92,7 @@ const SIDES = ['top', 'bottom'];
 		padding-right: 0.5em;   // 繰り返しどうしがくっつかない分だけの間隔
 
 		@include g.mq('md') {
-			font-size: 2.8rem;
+			font-size: 2rem;
 		}
 	}
 }

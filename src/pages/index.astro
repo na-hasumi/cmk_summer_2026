@@ -10,8 +10,10 @@ import ItemSlider from '@components/ItemSlider.astro';
 <Layout pageId="top">
 	<div class="top">
 		<div class="top_body js_top_body">
-			<ItemSlider />
-			<EventCard />
+			<!-- EventCard は枠の右下に添えるので、枠の寸法を持つ ItemSlider の中に入れる -->
+			<ItemSlider>
+				<EventCard />
+			</ItemSlider>
 		</div>
 	</div>
 </Layout>
@@ -36,19 +38,21 @@ if (body && !reduceMotion) {
 
 <style lang="scss">
 .top {
-	position: relative; // PC で右下に貼る EventCard の位置の基準
+	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	min-height: 100dvh;
-	// 上下のテープ（38 / 52px）に潜り込まないよう、その分を見込んだ余白
-	padding: 62px 0;
-	// 着地で舞うキラキラが画面外まで飛んでもスクロールバーを出さないための蓋
+	// 上下のテープ（28 / 38px）に潜り込まないよう、その分＋わずかな隙間だけ空ける
+	// （スライダーを少しでも大きく見せたいので、余白は必要最小限に留める）
+	padding: 38px 0;
+	// 枠より大きく広がる後光（--slider-w の 2.2 倍）が画面外へはみ出しても
+	// スクロールバーを出さないための蓋
 	// （hidden と違い clip はスクロールできる領域を作らない）
 	overflow: clip;
 
 	@include g.mq('md') {
-		padding: 84px 0;
+		padding: 50px 0;
 	}
 
 	&_body {

@@ -18,18 +18,18 @@
 }
 
 // ゆっくり漂う（背景のぼかし玉など）
+// blur を掛けた要素に使う前提なので、大きさは変えず translate だけで動かす。
+// scale を混ぜるとぼかしが毎フレーム掛け直しになり、実機（スマホ）で処理落ちする。
+// 膨らむ動きは breath（opacity）側で補う。
 @keyframes drift {
     0% {
         translate: 0 0;
-        scale: 1;
     }
     50% {
-        translate: 4% -6%;
-        scale: 1.15;
+        translate: 6% -8%;
     }
     100% {
         translate: 0 0;
-        scale: 1;
     }
 }
 

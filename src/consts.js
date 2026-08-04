@@ -47,11 +47,9 @@ export const SLIDER_EFFECT = 'flip';
 // （細かい調整値は ItemSlider.astro の LIFT）
 export const SLIDER_LIFT = true;
 
-// 着地した衝撃で、カードの背後からキラキラを舞わせるか
-// （細かい調整値は ItemSlider.astro の SPARKLE）
-export const SLIDER_SPARKLE = true;
-
 // カードの背後に後光（光の玉＋放射状の光線）を出すか
+// ※ true でも出るのは PC だけ。スマホ・タブレットでは描画が重すぎて
+//   めくり自体がカクつくため、$breakpoints の 'pc' で切っている
 export const SLIDER_HALO = true;
 
 // ページの上下に KEEP OUT テープ風の帯を貼って、文字を流すか
@@ -69,12 +67,12 @@ export const TAPE_TEXT = 'ZENLESS ZONE ZERO';
 // - isNew … 左上に NEW バッジを出すか
 // - code … 右のレールに縦書きで出る文字
 export const BOOK = {
-    title: 'コミックマーケット108',
+    title: 'ZZZの本+α vol.2',
     subtitle: 'ZENLESS ART COLLECTION',
-    tags: ['B5', '24P', 'FULL COLOR'],
+    tags: ['B5', '18P', 'FULL COLOR'],
     url: '',
     isNew: true,
-    code: 'BOOK 01',
+    code: 'BOOK 02',
 };
 
 // 枠の中で切り替わるイラスト
@@ -85,19 +83,43 @@ export const ITEMS = [
     {
         img: 'items/item_01.webp',
         alt: '収録イラスト1',
-        width: 1120,
-        height: 1584,
+        width: 1440,
+        height: 2037,
     },
     {
         img: 'items/item_02.webp',
         alt: '収録イラスト2',
-        width: 1120,
-        height: 1584,
+        width: 1440,
+        height: 2037,
     },
     {
         img: 'items/item_03.webp',
         alt: '収録イラスト3',
-        width: 1120,
-        height: 1584,
+        width: 1440,
+        height: 2037,
+    },
+    {
+        img: 'items/item_04.webp',
+        alt: '収録イラスト4',
+        width: 1440,
+        height: 2037,
+    },
+    {
+        img: 'items/item_05.webp',
+        alt: '収録イラスト5',
+        width: 1440,
+        height: 2037,
+    },
+    {
+        img: 'items/item_06.webp',
+        alt: '収録イラスト6',
+        width: 1440,
+        height: 2037,
+    },
+    {
+        img: 'items/item_07.webp',
+        alt: '収録イラスト7',
+        width: 1440,
+        height: 2037,
     },
 ];

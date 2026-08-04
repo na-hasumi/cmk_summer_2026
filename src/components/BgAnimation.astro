@@ -40,11 +40,17 @@ import BgStripe from '@components/BgStripe.astro';
 	background:
 		radial-gradient(120% 90% at 50% 0%, g.color('bg') 0%, g.color('bg_deep') 100%);
 
+	/*
+		ぼかした色玉。
+		blur は「大きさが変わらない限り 1 回ぼかせば使い回せる」ので、動かすのは translate と
+		opacity だけに絞る（drift から scale を外してあるのはこのため）。
+		SP は玉自体が小さく、半径を下げても見た目がほとんど変わらないので軽いほうを使う。
+	*/
 	&_blob {
 		position: absolute;
 		border-radius: 50%;
-		filter: blur(60px);
-		will-change: translate, scale;
+		filter: blur(40px);
+		will-change: translate, opacity;
 		animation: drift 18s ease-in-out infinite, breath 9s ease-in-out infinite;
 
 		@include g.mq('md') {

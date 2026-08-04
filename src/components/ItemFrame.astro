@@ -27,7 +27,6 @@ import { BOOK } from '/src/consts';
 		<div class="item-frame_meta">
 			{BOOK.title && <h2 class="item-frame_title">{BOOK.title}</h2>}
 			{BOOK.subtitle && <p class="item-frame_sub">{BOOK.subtitle}</p>}
-			<span class="item-frame_meta_mark" aria-hidden="true"></span>
 		</div>
 	</div>
 
@@ -83,12 +82,26 @@ import { BOOK } from '/src/consts';
 	);
 	background:
 		linear-gradient(158deg, #4a4d55 0%, #23252a 26%, #15161a 62%, #0c0d10 100%);
-	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+	// ぼかしの大きい影は、枠が scale されるたびに描き直しになる。
+	// SP は落ち影が見える範囲も狭いので、ぼかしを詰めておく
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+
+	@include g.mq('md') {
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+	}
 
 	// 金属の汚し（ざらつき・ヘアライン・擦れ傷）
 	&::after {
 		content: '';
 		@include g.metal_texture(0.55);
+
+		// ブレンドモードは背面と合成し直す必要があるためレイヤーのキャッシュが効かず、
+		// 枠を scale している間ずっと枠の中身全部が描き直しになる。
+		// SP は通常合成に落として、ざらつきの気配だけ残す（濃さが変わるので opacity で調整）
+		@include g.mq('sm') {
+			mix-blend-mode: normal;
+			opacity: 0.16;
+		}
 	}
 
 	// 内側の面。右だけ広く空けて、そこをレールにする
@@ -141,7 +154,11 @@ import { BOOK } from '/src/consts';
 	&_meta {
 		position: relative;
 		height: var(--card-meta-h, 78px);
-		padding: 6px 10px 0;
+		padding: 6px 8px 0;
+		// タイトルの文字サイズをこの帯の幅から出すための宣言。
+		// 枠の幅は画面の「高さ」から決まる（画面幅には比例しない）ので、
+		// vw だけで組むと狭い画面でタイトルが入りきらない
+		container-type: inline-size;
 		clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
 		background: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.78) 100%);
 
@@ -151,25 +168,24 @@ import { BOOK } from '/src/consts';
 	}
 
 	&_title {
-		padding-right: 42px; // 右端の「≫」に文字がかからないよう空けておく
 		font-family: g.font('display');
 		font-weight: 400;
-		font-size: min(g.get_vw(17), 2rem);
+		// 10cqw ＝ 帯の幅の1割。帯が細いときはこれが効いて、文字が詰められる前に縮む
+		font-size: min(g.get_vw(17), 2rem, 10cqw);
 		line-height: 1.25;
-		letter-spacing: 0.01em;
+		letter-spacing: 0;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		color: g.color('white');
 
 		@include g.mq('md') {
-			font-size: 2.4rem;
+			font-size: min(2.4rem, 10cqw);
 		}
 	}
 
 	&_sub {
 		margin-top: 2px;
-		padding-right: 42px;
 		font-family: g.font('en_cond');
 		font-weight: 700;
 		font-size: min(g.get_vw(10), 1.2rem);
@@ -182,24 +198,6 @@ import { BOOK } from '/src/consts';
 
 		@include g.mq('md') {
 			font-size: 1.4rem;
-		}
-	}
-
-	// 帯の右端に置く「≫」。矢印 mixin だと線が細いので、ここだけ塗りの三角を2つ重ねた形にする
-	&_meta_mark {
-		position: absolute;
-		top: 11px;
-		right: 22px;
-		width: 16px;
-		height: 12px;
-		background-color: rgba(255, 255, 255, 0.55);
-		clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
-
-		@include g.mq('md') {
-			top: 14px;
-			right: 26px;
-			width: 20px;
-			height: 15px;
 		}
 	}
 
